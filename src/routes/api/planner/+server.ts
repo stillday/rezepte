@@ -3,6 +3,7 @@ import type { RequestHandler } from './$types';
 import { connectMongoose } from '$lib/server/mongoose';
 import { WeekPlan } from '$lib/server/models/WeekPlan';
 import { resolveHouseholdId } from '$lib/server/household';
+import { isValidObjectId } from 'mongoose';
 
 interface Slot {
 	day: number;
@@ -15,7 +16,7 @@ function sanitizeSlots(input: unknown): Slot[] {
 	for (const raw of input as { day?: unknown; recipeId?: unknown }[]) {
 		const day = raw?.day;
 		const recipeId = raw?.recipeId;
-		if (typeof recipeId === 'string' && typeof day === 'number' && Number.isInteger(day) && day >= 0 && day <= 6) {
+		if (typeof recipeId === 'string' && isValidObjectId(recipeId) && typeof day === 'number' && Number.isInteger(day) && day >= 0 && day <= 6) {
 			out.push({ day, recipeId });
 		}
 	}

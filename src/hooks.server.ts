@@ -30,6 +30,7 @@ const miraGuard: Handle = async ({ event, resolve }) => {
 	if (!checkRateLimit('mira', 120, 60_000)) return new Response('Too Many Requests', { status: 429 });
 	const session = await miraSitzung();
 	if (!session) return new Response('Unauthorized', { status: 401 });
+	console.info('[mira]', event.request.method, path);
 	event.locals.auth = async () => session;
 	return resolve(event);
 };
