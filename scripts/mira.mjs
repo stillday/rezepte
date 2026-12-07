@@ -10,6 +10,10 @@
 //   node scripts/mira.mjs plan-setzen <datei.json> Wochenplan ersetzen: {"slots":[{"day":0,"recipeId":"…"}]}
 //   node scripts/mira.mjs einkauf                 Zutaten des Wochenplans an Bring! (Vorrat wird abgezogen)
 //   node scripts/mira.mjs vorrat                  Vorrat lesen
+//   node scripts/mira.mjs buecher                 Kochbücher im Regal (ohne Verzeichnis)
+//   node scripts/mira.mjs buch <id>               ein Kochbuch mit Rezeptverzeichnis
+//   node scripts/mira.mjs buch-neu <datei.json>   Kochbuch anlegen {title, author, publisher, category, notes, index:[{title,page,chapter}]}
+//   node scripts/mira.mjs buch-setzen <id> <datei.json>  Felder eines Kochbuchs ändern (index ersetzt das Verzeichnis)
 import { readFileSync, lstatSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -37,7 +41,7 @@ async function api(methode, pfad, body) {
 }
 
 const json = (pfad) => JSON.parse(readFileSync(pfad, 'utf8'));
-const [befehl, arg] = process.argv.slice(2);
+const [befehl, arg, arg2] = process.argv.slice(2);
 let aus;
 switch (befehl) {
 	case 'liste': {
@@ -59,8 +63,12 @@ switch (befehl) {
 	case 'plan-setzen': aus = await api('PUT', '/api/planner', json(arg)); break;
 	case 'einkauf': aus = await api('POST', '/api/planner/shopping-list'); break;
 	case 'vorrat': aus = await api('GET', '/api/pantry'); break;
+	case 'buecher': aus = await api('GET', '/api/cookbooks'); break;
+	case 'buch': aus = await api('GET', `/api/cookbooks/${arg}`); break;
+	case 'buch-neu': aus = await api('POST', '/api/cookbooks', json(arg)); break;
+	case 'buch-setzen': aus = await api('PUT', `/api/cookbooks/${arg}`, json(arg2)); break;
 	default:
-		console.error('Befehle: liste [wort] | zeige <id> | neu <datei> | import <url> | plan | plan-setzen <datei> | einkauf | vorrat');
+		console.error('Befehle: liste [wort] | zeige <id> | neu <datei> | import <url> | plan | plan-setzen <datei> | einkauf | vorrat | buecher | buch <id> | buch-neu <datei> | buch-setzen <id> <datei>');
 		process.exit(2);
 }
 // Rezeptinhalte stammen oft von fremden Webseiten: gekürzt, ohne Steuerzeichen und als Daten gekennzeichnet ausgeben.

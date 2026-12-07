@@ -29,9 +29,13 @@ describe('Mira-Zugang', () => {
 		expect(istErlaubt('PUT', `/api/recipes/${id}`)).toBe(true);
 		expect(istErlaubt('GET', '/api/planner')).toBe(true);
 		expect(istErlaubt('POST', '/api/import/url')).toBe(true);
+		expect(istErlaubt('GET', '/api/cookbooks')).toBe(true);
+		expect(istErlaubt('POST', '/api/cookbooks')).toBe(true);
+		expect(istErlaubt('PUT', `/api/cookbooks/${id}`)).toBe(true);
 	});
 	it('sperrt Löschen, Haushalt, Vorrat-Ändern und andere Importe', () => {
 		expect(istErlaubt('DELETE', `/api/recipes/${id}`)).toBe(false);
+		expect(istErlaubt('DELETE', `/api/cookbooks/${id}`)).toBe(false);
 		expect(istErlaubt('POST', '/api/household/invite')).toBe(false);
 		expect(istErlaubt('POST', '/api/household/join')).toBe(false);
 		expect(istErlaubt('PUT', '/api/pantry')).toBe(false);

@@ -42,6 +42,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
 		path.startsWith('/pantry') ||
 		path.startsWith('/household') ||
 		path.startsWith('/planner') ||
+		path.startsWith('/kochbuecher') ||
 		(path.startsWith('/api/') && !path.startsWith('/api/auth'));
 
 	if (!isProtected) return resolve(event);

@@ -3,9 +3,10 @@ import type { RequestHandler } from './$types';
 import { connectMongoose } from '$lib/server/mongoose';
 import { Recipe } from '$lib/server/models/Recipe';
 import { resolveHouseholdId } from '$lib/server/household';
+import { seite } from '$lib/server/cookbookInput';
 import mongoose, { isValidObjectId } from 'mongoose';
 
-const ALLOWED_FIELDS = ['title', 'description', 'servings', 'prepTime', 'ingredients', 'steps', 'tags', 'nutrition', 'sourceUrl', 'imageUrl'] as const;
+const ALLOWED_FIELDS = ['title', 'description', 'servings', 'prepTime', 'ingredients', 'steps', 'tags', 'nutrition', 'sourceUrl', 'imageUrl', 'cookbookId', 'cookbookPage'] as const;
 
 function sanitizeHttpUrl(url: unknown): string | undefined {
 	if (typeof url !== 'string') return undefined;
@@ -23,6 +24,9 @@ function pickAllowed(body: Record<string, unknown>) {
 	);
 	if ('sourceUrl' in clean) clean.sourceUrl = sanitizeHttpUrl(clean.sourceUrl);
 	if ('imageUrl' in clean) clean.imageUrl = sanitizeHttpUrl(clean.imageUrl);
+	// Buchverweis: gültige ID und ganze Seitenzahl, sonst entfernt (ob das Buch zum Haushalt gehört, prüft die Anzeige)
+	if ('cookbookId' in clean) clean.cookbookId = typeof clean.cookbookId === 'string' && /^[0-9a-f]{24}$/i.test(clean.cookbookId) ? clean.cookbookId : undefined;
+	if ('cookbookPage' in clean) clean.cookbookPage = seite(clean.cookbookPage);
 	return clean;
 }
 
@@ -53,9 +57,13 @@ export const PUT: RequestHandler = async (event) => {
 
 	try {
 		const householdId = await resolveHouseholdId(session.user.id, session.user.name);
+		const felder = pickAllowed(body);
+		// Buchverweis bewusst leeren (null/ungültig) statt stillschweigend zu behalten
+		const weg = (['cookbookId', 'cookbookPage'] as const).filter((k) => k in felder && felder[k] === undefined);
+		for (const k of weg) delete felder[k];
 		const recipe = await Recipe.findOneAndUpdate(
 			{ _id: event.params.id, householdId },
-			{ $set: pickAllowed(body) },
+			weg.length ? { $set: felder, $unset: Object.fromEntries(weg.map((k) => [k, ''])) } : { $set: felder },
 			{ new: true }
 		).lean();
 		if (!recipe) throw error(404, 'Nicht gefunden');

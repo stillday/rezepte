@@ -58,6 +58,12 @@
 				</div>
 			</div>
 
+			{#if data.buch}
+				<a href="/kochbuecher/{data.buch.id}" class="inline-flex items-center gap-1 text-sm text-orange-600 dark:text-orange-400 font-nunito mb-3 hover:underline">
+					📖 {data.buch.title}{#if r.cookbookPage}, Seite {r.cookbookPage}{/if}
+				</a>
+			{/if}
+
 			{#if r.description}
 				<p class="text-stone-500 dark:text-stone-400 font-nunito mb-4">{r.description}</p>
 			{/if}

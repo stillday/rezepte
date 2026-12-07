@@ -15,15 +15,16 @@
 <div class="min-h-dvh bg-amber-50 dark:bg-stone-900 font-nunito transition-colors duration-200">
 	{#if session}
 		<nav class="sticky top-0 z-30 bg-white/90 dark:bg-stone-800/90 backdrop-blur-md border-b border-orange-100 dark:border-stone-700 shadow-sm">
-			<div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between">
-				<a href="/recipes" class="font-baloo font-bold text-xl text-orange-600 hover:text-orange-500 transition-colors">
+			<div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+				<a href="/recipes" class="shrink-0 whitespace-nowrap font-baloo font-bold text-xl text-orange-600 hover:text-orange-500 transition-colors">
 					🍳 Rezepte
 				</a>
-				<div class="flex items-center gap-4">
-					<a href="/recipes" class="text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Rezepte</a>
-					<a href="/planner" class="text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Planer</a>
-					<a href="/pantry" class="text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Vorrat</a>
-					<a href="/household" class="text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Haushalt</a>
+				<div class="flex items-center gap-3 sm:gap-4 min-w-0 overflow-x-auto [scrollbar-width:none]">
+					<a href="/recipes" class="shrink-0 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Rezepte</a>
+					<a href="/kochbuecher" class="shrink-0 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Bücher</a>
+					<a href="/planner" class="shrink-0 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Planer</a>
+					<a href="/pantry" class="shrink-0 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Vorrat</a>
+					<a href="/household" class="shrink-0 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Haushalt</a>
 					<button
 						onclick={() => theme.toggle()}
 						aria-label={theme.dark ? 'Light Mode aktivieren' : 'Dark Mode aktivieren'}
@@ -40,7 +41,7 @@
 						{/if}
 					</button>
 					<form action="/auth/signout" method="post">
-						<button type="submit" class="text-sm text-stone-400 hover:text-red-500 transition-colors cursor-pointer">Abmelden</button>
+						<button type="submit" class="shrink-0 text-xs sm:text-sm text-stone-400 hover:text-red-500 transition-colors cursor-pointer">Abmelden</button>
 					</form>
 				</div>
 			</div>
