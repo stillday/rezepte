@@ -61,6 +61,8 @@ jobs:
             IG_USERNAME=${{ secrets.IG_USERNAME }}
             IG_PASSWORD=${{ secrets.IG_PASSWORD }}
             IG_TOTP_SECRET=${{ secrets.IG_TOTP_SECRET }}
+            MIRA_TOKEN_SHA256=${{ secrets.MIRA_TOKEN_SHA256 }}
+            MIRA_USER_EMAIL=${{ secrets.MIRA_USER_EMAIL }}
             ENVEOF
             docker pull ghcr.io/stillday/rezepte:latest
             docker compose up -d --no-build
