@@ -40,3 +40,10 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+
+## Mira-Zugang (API-Schlüssel)
+Mira (Jans Assistentin) arbeitet über einen eigenen Bearer-Schlüssel im Namen von Jans Konto: Rezepte lesen, anlegen und bearbeiten, URL-Import, Wochenplan lesen und setzen, Zutaten an Bring! schicken, Vorrat lesen. Löschen, Haushalt, Vorrat ändern und Instagram-/Foto-Import sind für den Schlüssel gesperrt (`src/lib/server/agentToken.ts`).
+- GitHub-Secrets: `MIRA_TOKEN_SHA256` (Hash des Schlüssels), `MIRA_USER_EMAIL` (Konto). Ohne beide ist der Zugang aus.
+- Der Schlüssel selbst liegt nur auf Miras Rechner in `~/.config/rezepte/mira-token` (Rechte 600).
+- Werkzeug: `node scripts/mira.mjs` (Befehle im Dateikopf).
+- Schlüssel sperren: Secret `MIRA_TOKEN_SHA256` löschen oder ändern und neu deployen.

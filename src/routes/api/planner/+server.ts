@@ -22,6 +22,17 @@ function sanitizeSlots(input: unknown): Slot[] {
 	return out.slice(0, 50);
 }
 
+export const GET: RequestHandler = async (event) => {
+	const session = await event.locals.auth();
+	if (!session?.user?.id) throw error(401, 'Unauthorized');
+
+	await connectMongoose();
+	const householdId = await resolveHouseholdId(session.user.id, session.user.name);
+	const plan = await WeekPlan.findOne({ householdId }).lean();
+	const slots = sanitizeSlots(plan?.slots ?? []);
+	return json({ slots });
+};
+
 export const PUT: RequestHandler = async (event) => {
 	const session = await event.locals.auth();
 	if (!session?.user?.id) throw error(401, 'Unauthorized');

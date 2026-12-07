@@ -1,6 +1,8 @@
 import { sequence } from '@sveltejs/kit/hooks';
 import { authHandle } from './auth';
 import { redirect, error, type Handle } from '@sveltejs/kit';
+import { env } from '$env/dynamic/private';
+import { bearerAus, istErlaubt, miraKonfiguriert, miraSitzung, schluesselPasst } from '$lib/server/agentToken';
 
 const rateLimits = new Map<string, { count: number; reset: number }>();
 
@@ -15,6 +17,22 @@ function checkRateLimit(key: string, limit: number, windowMs: number): boolean {
 	bucket.count++;
 	return true;
 }
+
+// Mira-Zugang per Bearer-Schlüssel (siehe $lib/server/agentToken). Ohne Bearer-Kopf ändert sich nichts.
+const miraGuard: Handle = async ({ event, resolve }) => {
+	const schluessel = bearerAus(event.request.headers.get('authorization'));
+	if (schluessel === null) return resolve(event);
+	const path = event.url.pathname;
+	if (!path.startsWith('/api/') || !miraKonfiguriert() || !schluesselPasst(schluessel, env.MIRA_TOKEN_SHA256)) {
+		return new Response('Unauthorized', { status: 401 });
+	}
+	if (!istErlaubt(event.request.method, path)) return new Response('Forbidden', { status: 403 });
+	if (!checkRateLimit('mira', 120, 60_000)) return new Response('Too Many Requests', { status: 429 });
+	const session = await miraSitzung();
+	if (!session) return new Response('Unauthorized', { status: 401 });
+	event.locals.auth = async () => session;
+	return resolve(event);
+};
 
 const authGuard: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
@@ -60,4 +78,4 @@ const securityHeaders: Handle = async ({ event, resolve }) => {
 	return response;
 };
 
-export const handle = sequence(authHandle, authGuard, securityHeaders);
+export const handle = sequence(authHandle, miraGuard, authGuard, securityHeaders);

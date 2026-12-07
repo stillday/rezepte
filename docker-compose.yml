@@ -14,6 +14,9 @@ services:
       BRING_PASSWORD: ${BRING_PASSWORD}
       BRING_LIST_UUID: ${BRING_LIST_UUID:-}
       ORIGIN: https://rezepte.gilneas.at
+      # Mira-Zugang (Bearer-Schlüssel, nur Hash hier); leer = aus. Siehe src/lib/server/agentToken.ts
+      MIRA_TOKEN_SHA256: ${MIRA_TOKEN_SHA256:-}
+      MIRA_USER_EMAIL: ${MIRA_USER_EMAIL:-}
       # Instagram-Import: angemeldete Session via instaloader (Wegwerf-Account empfohlen).
       # Session-/Cookie-Dateien liegen im gemounteten Verzeichnis (rw, persistiert).
       IG_USERNAME: ${IG_USERNAME:-}
