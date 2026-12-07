@@ -20,6 +20,8 @@
 	let fat = $state<number | ''>(r.nutrition?.fat ?? '');
 	let sugar = $state<number | ''>(r.nutrition?.sugar ?? '');
 	let protein = $state<number | ''>(r.nutrition?.protein ?? '');
+	let cookbookId = $state<string>(r.cookbookId ?? '');
+	let cookbookPage = $state<number | ''>(r.cookbookPage ?? '');
 	let saving = $state(false);
 
 	const availableTags = [
@@ -57,6 +59,8 @@
 				body: JSON.stringify({
 					title, description, servings: Number(servings), prepTime: prepTime ? Number(prepTime) : undefined,
 					tags,
+					cookbookId: cookbookId || null,
+					cookbookPage: cookbookId && cookbookPage ? Number(cookbookPage) : null,
 					ingredients: ingredients.filter((i) => i.name.trim()),
 					steps: steps.filter((s) => s.trim()),
 					nutrition: {
@@ -109,6 +113,21 @@
 				<input id="recipe-preptime" bind:value={prepTime} type="number" min="1" placeholder="30" class="w-full px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
 			</div>
 		</div>
+		{#if data.buecher.length}
+			<div class="grid grid-cols-[1fr_7rem] gap-3">
+				<div>
+					<label for="recipe-buch" class="block text-sm font-semibold text-stone-600 dark:text-stone-400 mb-1.5 font-nunito">📖 Aus dem Kochbuch</label>
+					<select id="recipe-buch" bind:value={cookbookId} class="w-full px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500">
+						<option value="">— kein Buch —</option>
+						{#each data.buecher as b (b.id)}<option value={b.id}>{b.title}</option>{/each}
+					</select>
+				</div>
+				<div>
+					<label for="recipe-seite" class="block text-sm font-semibold text-stone-600 dark:text-stone-400 mb-1.5 font-nunito">Seite</label>
+					<input id="recipe-seite" bind:value={cookbookPage} type="number" min="1" disabled={!cookbookId} class="w-full px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500 disabled:opacity-50" />
+				</div>
+			</div>
+		{/if}
 	</div>
 
 	<div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-5 space-y-3">

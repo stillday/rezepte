@@ -7,7 +7,7 @@
  *   MIRA_USER_EMAIL    E-Mail des Kontos, in dessen Namen Mira handelt
  *
  * Bewusst eng: nur die Routen und Methoden in ERLAUBT. Nichts löschen, keine Haushalts-Einladungen,
- * kein Vorrat ändern, kein Instagram-/Foto-Import.
+ * kein Vorrat ändern, kein Instagram-/Foto-Import, keine Kochbücher löschen.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Session } from '@auth/sveltekit';
@@ -26,7 +26,12 @@ export const ERLAUBT: { methode: string; pfad: RegExp }[] = [
 	{ methode: 'POST', pfad: /^\/api\/planner\/shopping-list$/ },
 	{ methode: 'POST', pfad: /^\/api\/bring$/ },
 	{ methode: 'GET', pfad: /^\/api\/pantry$/ },
-	{ methode: 'POST', pfad: /^\/api\/import\/url$/ }
+	{ methode: 'POST', pfad: /^\/api\/import\/url$/ },
+	// Kochbücher: lesen, anlegen, ändern (Inhaltsverzeichnis pflegen); löschen nicht
+	{ methode: 'GET', pfad: /^\/api\/cookbooks$/ },
+	{ methode: 'POST', pfad: /^\/api\/cookbooks$/ },
+	{ methode: 'GET', pfad: new RegExp(`^/api/cookbooks/${OBJECT_ID}$`) },
+	{ methode: 'PUT', pfad: new RegExp(`^/api/cookbooks/${OBJECT_ID}$`) }
 ];
 
 export function istErlaubt(methode: string, pfad: string): boolean {

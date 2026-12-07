@@ -27,7 +27,10 @@ const RecipeSchema = new mongoose.Schema({
 	tags: { type: [String], default: [] },
 	nutrition: { type: NutritionSchema, default: {} },
 	sourceUrl: { type: String },
-	imageUrl: { type: String }
+	imageUrl: { type: String },
+	// Aus welchem Kochbuch im Regal (optional) und auf welcher Seite
+	cookbookId: { type: String, index: true },
+	cookbookPage: { type: Number }
 }, { timestamps: true });
 
 export const Recipe = mongoose.models.Recipe || mongoose.model('Recipe', RecipeSchema);
