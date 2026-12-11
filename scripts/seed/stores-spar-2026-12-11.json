@@ -1,0 +1,700 @@
+{
+  "_quelle": "Jans Regalfotos vom 11.12.2026 (Gedächtnis: spar-regalkatalog). Preise sind Richtwerte vom Datum seenAt.",
+  "_hinweis": "Noch nicht fotografiert: Obst, Kühlregal, Fleisch, Wein und Spirituosen. Ein fehlender Artikel heißt hier nur 'nicht erfasst', nicht 'gibt es nicht'.",
+  "stores": [
+    {
+      "name": "Spar Seestadt",
+      "type": "markt",
+      "note": "Naher Spar; Stand aus Jans Regalfotos 11.12.2026. Kandi Malz gehört zum Spar-Sortiment, war in dieser Filiale aber nicht im Regal."
+    }
+  ],
+  "sources": [
+    {
+      "itemName": "Anis",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Fenchel ganz",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Ingwer",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Koriander",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Kümmel ganz",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Kümmel gemahlen",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Muskat",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Nelken",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Wacholder",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Zimt",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Thymian",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Majoran",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Rosmarin",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Salbei",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Oregano",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Liebstöckel",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Lorbeer",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Dill",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Basilikum",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Natron",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "Beutel",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Paprika geräuchert",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 299,
+      "unit": "75 g",
+      "product": "Paprika geräuchert",
+      "brand": "Kotányi",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Gewürze Bio-Dose",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 349,
+      "unit": "Dose",
+      "product": "Natur-Pur-Bio-Dosen",
+      "brand": "Natur Pur",
+      "shelf": "Gewürze"
+    },
+    {
+      "itemName": "Worcestersauce",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Heinz, Schenkel",
+      "shelf": "Saucen"
+    },
+    {
+      "itemName": "Sojasauce",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Kikkoman",
+      "shelf": "Saucen"
+    },
+    {
+      "itemName": "Tabasco",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Tabasco (Jalapeño, Habanero)",
+      "shelf": "Saucen"
+    },
+    {
+      "itemName": "BBQ-Sauce",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 389,
+      "product": "Original, Steakhouse",
+      "brand": "Bull's-Eye",
+      "shelf": "Saucen"
+    },
+    {
+      "itemName": "BBQ-Sauce Heinz",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Heinz",
+      "shelf": "Saucen"
+    },
+    {
+      "itemName": "Senf",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "product": "viele Sorten",
+      "shelf": "Saucen"
+    },
+    {
+      "itemName": "Kren",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Saucen"
+    },
+    {
+      "itemName": "Agavendicksaft",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "product": "Bio",
+      "shelf": "Zucker und Sirup"
+    },
+    {
+      "itemName": "Ahornsirup",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 499,
+      "product": "Bio",
+      "shelf": "Zucker und Sirup"
+    },
+    {
+      "itemName": "Honig",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Darbo, Spar",
+      "shelf": "Marmelade und Honig"
+    },
+    {
+      "itemName": "Rohrzucker",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Zucker und Backzutaten"
+    },
+    {
+      "itemName": "Muscovado",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Zucker und Backzutaten"
+    },
+    {
+      "itemName": "Kandiszucker",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Zucker und Backzutaten"
+    },
+    {
+      "itemName": "Backmalz Gerste",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "product": "Bio",
+      "shelf": "Zucker und Backzutaten"
+    },
+    {
+      "itemName": "Marzipan",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Zucker und Backzutaten"
+    },
+    {
+      "itemName": "Germ",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "product": "Bio",
+      "shelf": "Zucker und Backzutaten"
+    },
+    {
+      "itemName": "Marmelade",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Darbo, Staud's Bio, Bonne Maman, Robertson's, Balfour",
+      "shelf": "Marmelade und Honig"
+    },
+    {
+      "itemName": "Wild-Preiselbeeren",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Darbo",
+      "shelf": "Marmelade und Honig"
+    },
+    {
+      "itemName": "Bier",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "product": "großes Sortiment (Ottakringer, Gösser, Stiegl, Zipfer, Wieselburger, Puntigamer, Edelweiss, Heineken, Corona, Pilsner Urquell)",
+      "shelf": "Bier"
+    },
+    {
+      "itemName": "Schwarzbier",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Wieselburger",
+      "shelf": "Bier"
+    },
+    {
+      "itemName": "Dunkles Bier",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Edelweiss Dunkel",
+      "shelf": "Bier"
+    },
+    {
+      "itemName": "Spitzkraut",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 275,
+      "product": "Bio",
+      "brand": "Natur*pur",
+      "shelf": "Gemüse, unten Mitte"
+    },
+    {
+      "itemName": "Karotten",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "priceCents": 149,
+      "product": "S-Budget (auch Demeter Bio)",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Weißkraut",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Rotkraut",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Wirsing",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Sellerieknolle",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Staudensellerie",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Fenchel",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Rote Rüben",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Radieschen",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Rettich",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Lauch",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Jungzwiebel",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Kohlrabi",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Karfiol",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Brokkoli",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Butternut",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Hokkaido",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Paprika",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Tomaten",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Knoblauch",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Zwiebeln",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Schalotten",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Süßkartoffel",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Erdäpfel",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Salat",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Chicorée",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Frische Kräuter",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "product": "Töpfe",
+      "shelf": "Gemüse"
+    },
+    {
+      "itemName": "Tonic",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Fever-Tree, Kinley, Schweppes",
+      "shelf": "Getränke"
+    },
+    {
+      "itemName": "Ginger Beer",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Fentimans",
+      "shelf": "Getränke"
+    },
+    {
+      "itemName": "Club-Mate",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "shelf": "Getränke"
+    },
+    {
+      "itemName": "Cranberrysaft",
+      "storeName": "Spar Seestadt",
+      "available": true,
+      "seenAt": "2026-12-11",
+      "brand": "Rauch",
+      "shelf": "Säfte"
+    },
+    {
+      "itemName": "Malzbier",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Golden Syrup",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Zuckerrübensirup",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Liquid Smoke",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Selleriesamen",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Ajowan",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Sternanis",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Kardamom",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Cranberry-Marmelade",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Schwarzwurzeln",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    },
+    {
+      "itemName": "Bunte Karotten",
+      "storeName": "Spar Seestadt",
+      "available": false,
+      "seenAt": "2026-12-11"
+    }
+  ]
+}

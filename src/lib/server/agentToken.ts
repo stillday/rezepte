@@ -7,7 +7,7 @@
  *   MIRA_USER_EMAIL    E-Mail des Kontos, in dessen Namen Mira handelt
  *
  * Bewusst eng: nur die Routen und Methoden in ERLAUBT. Nichts löschen, keine Haushalts-Einladungen,
- * kein Vorrat ändern, kein Instagram-/Foto-Import, keine Kochbücher löschen.
+ * kein Vorrat ersetzen oder löschen, kein Instagram-/Foto-Import, keine Kochbücher löschen.
  */
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Session } from '@auth/sveltekit';
@@ -25,7 +25,16 @@ export const ERLAUBT: { methode: string; pfad: RegExp }[] = [
 	{ methode: 'PUT', pfad: /^\/api\/planner$/ },
 	{ methode: 'POST', pfad: /^\/api\/planner\/shopping-list$/ },
 	{ methode: 'POST', pfad: /^\/api\/bring$/ },
+	// Vorrat: lesen und Artikel anlegen/ändern (Füllstand); nicht ersetzen (PUT) und nicht löschen
 	{ methode: 'GET', pfad: /^\/api\/pantry$/ },
+	{ methode: 'POST', pfad: /^\/api\/pantry$/ },
+	// Shops und Bezugsquellen: lesen, anlegen, ändern; löschen nicht
+	{ methode: 'GET', pfad: /^\/api\/stores$/ },
+	{ methode: 'POST', pfad: /^\/api\/stores$/ },
+	{ methode: 'PUT', pfad: new RegExp(`^/api/stores/${OBJECT_ID}$`) },
+	{ methode: 'GET', pfad: /^\/api\/sources$/ },
+	{ methode: 'POST', pfad: /^\/api\/sources$/ },
+	{ methode: 'PUT', pfad: new RegExp(`^/api/sources/${OBJECT_ID}$`) },
 	{ methode: 'POST', pfad: /^\/api\/import\/url$/ },
 	// Kochbücher: lesen, anlegen, ändern (Inhaltsverzeichnis pflegen); löschen nicht
 	{ methode: 'GET', pfad: /^\/api\/cookbooks$/ },

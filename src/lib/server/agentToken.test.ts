@@ -33,6 +33,18 @@ describe('Mira-Zugang', () => {
 		expect(istErlaubt('POST', '/api/cookbooks')).toBe(true);
 		expect(istErlaubt('PUT', `/api/cookbooks/${id}`)).toBe(true);
 	});
+	it('erlaubt Vorrat-Füllstand, Shops und Bezugsquellen lesen und schreiben, aber nicht löschen', () => {
+		expect(istErlaubt('GET', '/api/pantry')).toBe(true);
+		expect(istErlaubt('POST', '/api/pantry')).toBe(true);
+		expect(istErlaubt('DELETE', '/api/pantry')).toBe(false);
+		for (const basis of ['stores', 'sources']) {
+			expect(istErlaubt('GET', `/api/${basis}`)).toBe(true);
+			expect(istErlaubt('POST', `/api/${basis}`)).toBe(true);
+			expect(istErlaubt('PUT', `/api/${basis}/${id}`)).toBe(true);
+			expect(istErlaubt('DELETE', `/api/${basis}/${id}`)).toBe(false);
+			expect(istErlaubt('PUT', `/api/${basis}/nicht-gueltig`)).toBe(false);
+		}
+	});
 	it('sperrt Löschen, Haushalt, Vorrat-Ändern und andere Importe', () => {
 		expect(istErlaubt('DELETE', `/api/recipes/${id}`)).toBe(false);
 		expect(istErlaubt('DELETE', `/api/cookbooks/${id}`)).toBe(false);

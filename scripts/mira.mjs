@@ -9,7 +9,13 @@
 //   node scripts/mira.mjs plan                    Wochenplan (Tag 0 = Montag)
 //   node scripts/mira.mjs plan-setzen <datei.json> Wochenplan ersetzen: {"slots":[{"day":0,"recipeId":"…"}]}
 //   node scripts/mira.mjs einkauf                 Zutaten des Wochenplans an Bring! (Vorrat wird abgezogen)
-//   node scripts/mira.mjs vorrat                  Vorrat lesen
+//   node scripts/mira.mjs vorrat                  Vorrat lesen (mit Füllstand level voll|halb|wenig|leer, checkedAt, note)
+//   node scripts/mira.mjs vorrat-setzen <datei.json>  Artikel anlegen/ändern: {"name":"Zimt","level":"wenig","category":"spice","note":""} oder {"items":[…]}; level setzt auch „geprüft jetzt“
+//   node scripts/mira.mjs shops                   Shops lesen
+//   node scripts/mira.mjs shop-neu <datei.json>   Shop anlegen {name, type: markt|lieferdienst|versand, note}
+//   node scripts/mira.mjs shop-setzen <id> <datei.json>  Shop ändern
+//   node scripts/mira.mjs quellen [artikel]       Bezugsquellen lesen (Preis in Cent, seenAt, available)
+//   node scripts/mira.mjs quellen-setzen <datei.json>  {"itemName","storeName"|"storeId","priceCents","unit","product","brand","seenAt","available","shelf"} oder {"sources":[…]}
 //   node scripts/mira.mjs buecher                 Kochbücher im Regal (ohne Verzeichnis)
 //   node scripts/mira.mjs buch <id>               ein Kochbuch mit Rezeptverzeichnis
 //   node scripts/mira.mjs buch-neu <datei.json>   Kochbuch anlegen {title, author, publisher, category, notes, index:[{title,page,chapter}]}
@@ -63,12 +69,18 @@ switch (befehl) {
 	case 'plan-setzen': aus = await api('PUT', '/api/planner', json(arg)); break;
 	case 'einkauf': aus = await api('POST', '/api/planner/shopping-list'); break;
 	case 'vorrat': aus = await api('GET', '/api/pantry'); break;
+	case 'vorrat-setzen': aus = await api('POST', '/api/pantry', json(arg)); break;
+	case 'shops': aus = await api('GET', '/api/stores'); break;
+	case 'shop-neu': aus = await api('POST', '/api/stores', json(arg)); break;
+	case 'shop-setzen': aus = await api('PUT', `/api/stores/${arg}`, json(arg2)); break;
+	case 'quellen': aus = await api('GET', '/api/sources' + (arg ? `?item=${encodeURIComponent(arg)}` : '')); break;
+	case 'quellen-setzen': aus = await api('POST', '/api/sources', json(arg)); break;
 	case 'buecher': aus = await api('GET', '/api/cookbooks'); break;
 	case 'buch': aus = await api('GET', `/api/cookbooks/${arg}`); break;
 	case 'buch-neu': aus = await api('POST', '/api/cookbooks', json(arg)); break;
 	case 'buch-setzen': aus = await api('PUT', `/api/cookbooks/${arg}`, json(arg2)); break;
 	default:
-		console.error('Befehle: liste [wort] | zeige <id> | neu <datei> | import <url> | plan | plan-setzen <datei> | einkauf | vorrat | buecher | buch <id> | buch-neu <datei> | buch-setzen <id> <datei>');
+		console.error('Befehle: liste [wort] | zeige <id> | neu <datei> | import <url> | plan | plan-setzen <datei> | einkauf | vorrat | vorrat-setzen <datei> | shops | shop-neu <datei> | shop-setzen <id> <datei> | quellen [artikel] | quellen-setzen <datei> | buecher | buch <id> | buch-neu <datei> | buch-setzen <id> <datei>');
 		process.exit(2);
 }
 // Rezeptinhalte stammen oft von fremden Webseiten: gekürzt, ohne Steuerzeichen und als Daten gekennzeichnet ausgeben.
