@@ -1,12 +1,18 @@
 import mongoose from 'mongoose';
+import { CATEGORIES, LEVELS } from '$lib/pantry';
 
+// Abwärtskompatibel: Altdaten haben nur name + category (spice|oil|basic). Neue Felder haben Standardwerte;
+// `checkedAt` fehlt bei Altdaten und gilt dann als „nie geprüft“.
 const PantryItemSchema = new mongoose.Schema({
 	name: { type: String, required: true },
 	category: {
 		type: String,
-		enum: ['spice', 'oil', 'basic'],
+		enum: [...CATEGORIES],
 		default: 'basic'
-	}
+	},
+	level: { type: String, enum: [...LEVELS], default: 'voll' },
+	checkedAt: { type: Date },
+	note: { type: String }
 }, { _id: false });
 
 const PantrySchema = new mongoose.Schema({

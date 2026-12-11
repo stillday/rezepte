@@ -1,5 +1,6 @@
 import { env } from '$env/dynamic/private';
 import { createRequire } from 'module';
+import { zutatenFuerEinkauf } from '$lib/pantry';
 
 const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -33,6 +34,7 @@ export interface IngredientLike {
 
 export interface PantryItemLike {
 	name: string;
+	level?: string;
 }
 
 // Fasst Zutaten aus einem oder mehreren Rezepten zusammen, filtert bereits im Vorrat
@@ -42,17 +44,7 @@ export async function addIngredientsToBring(
 	ingredients: IngredientLike[],
 	pantryItems: PantryItemLike[]
 ): Promise<{ added: number; items: string[] }> {
-	const pantryNames = new Set(pantryItems.map((i) => i.name.toLowerCase().trim()));
-	const pantryArr = Array.from(pantryNames);
-
-	const seen = new Set<string>();
-	const toAdd = ingredients.filter((ing) => {
-		const name = ing.name.toLowerCase().trim();
-		if (!name || seen.has(name)) return false;
-		if (pantryNames.has(name) || pantryArr.some((p) => name.includes(p) || p.includes(name))) return false;
-		seen.add(name);
-		return true;
-	});
+	const toAdd = zutatenFuerEinkauf(ingredients, pantryItems);
 
 	if (toAdd.length === 0) return { added: 0, items: [] };
 

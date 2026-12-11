@@ -2,6 +2,7 @@ import type { PageServerLoad } from './$types';
 import { connectMongoose } from '$lib/server/mongoose';
 import { Pantry } from '$lib/server/models/Pantry';
 import { resolveHouseholdId } from '$lib/server/household';
+import { artikelMitStandard, quellenFuerArtikel } from '$lib/server/vorrat';
 
 export const load: PageServerLoad = async (event) => {
 	const session = await event.locals.auth();
@@ -9,5 +10,7 @@ export const load: PageServerLoad = async (event) => {
 	const householdId = await resolveHouseholdId(session!.user!.id!, session!.user!.name);
 
 	const pantry = await Pantry.findOne({ householdId }).lean();
-	return { items: pantry?.items ?? [] };
+	const items = (pantry?.items ?? []).map(artikelMitStandard);
+	const quellen = await quellenFuerArtikel(householdId, [...new Set(items.map((i: { key: string }) => i.key))] as string[]);
+	return { items, quellen: Object.fromEntries(quellen) };
 };
