@@ -3,6 +3,7 @@
 	import { untrack } from 'svelte';
 	import {
 		GEPRUEFT_NACH_TAGEN,
+		LEVELS,
 		istVorraetig,
 		langeNichtGeprueft,
 		normalisiereName,
@@ -11,6 +12,7 @@
 		type Category,
 		type Level
 	} from '$lib/pantry';
+	import { etikett, fachVon, FAECHER, glasFarbe, istAbgelaufen, setzeAbgelaufen } from '$lib/regal';
 
 	let { data } = $props();
 
@@ -26,28 +28,43 @@
 	// Einmalige Übernahme der geladenen Items in editierbaren State (untrack = nur Initialwert).
 	let items = $state<PantryItem[]>(untrack(() => [...data.items] as PantryItem[]));
 	const quellen = $derived(data.quellen as Record<string, { storeName: string; available: boolean; priceCents: number | null; unit: string; seenAt: string }[]>);
-	let newName = $state('');
-	let newCategory = $state<Category>('basic');
-	let filter = $state<'alle' | 'nachkaufen' | 'ungeprueft' | Category>('alle');
-	let notizOffen = $state<string | null>(null);
+	let suche = $state('');
+	let newCategory = $state<Category>('spice');
+	let filter = $state<'alle' | 'nachkaufen' | 'abgelaufen' | 'ungeprueft'>('alle');
 
-	const categoryConfig: Record<Category, { label: string; plural: string; icon: string; color: string; darkColor: string }> = {
-		spice: { label: 'Gewürz', plural: 'Gewürze', icon: '🌶️', color: 'bg-red-100 text-red-700', darkColor: 'dark:bg-red-900/30 dark:text-red-400' },
-		oil: { label: 'Öl/Fett', plural: 'Öle & Fette', icon: '🫒', color: 'bg-yellow-100 text-yellow-700', darkColor: 'dark:bg-yellow-900/30 dark:text-yellow-400' },
-		basic: { label: 'Grundzutat', plural: 'Grundzutaten', icon: '🥫', color: 'bg-stone-100 text-stone-600', darkColor: 'dark:bg-stone-700 dark:text-stone-300' },
-		sauce: { label: 'Sauce', plural: 'Saucen', icon: '🥣', color: 'bg-orange-100 text-orange-700', darkColor: 'dark:bg-orange-900/30 dark:text-orange-400' },
-		baking: { label: 'Backen/Süßes', plural: 'Backen & Süßes', icon: '🧁', color: 'bg-pink-100 text-pink-700', darkColor: 'dark:bg-pink-900/30 dark:text-pink-400' },
-		drink: { label: 'Getränk', plural: 'Getränke', icon: '🥤', color: 'bg-sky-100 text-sky-700', darkColor: 'dark:bg-sky-900/30 dark:text-sky-400' },
-		other: { label: 'Sonstiges', plural: 'Sonstiges', icon: '📦', color: 'bg-emerald-100 text-emerald-700', darkColor: 'dark:bg-emerald-900/30 dark:text-emerald-400' }
-	};
-	const categoryOrder: Category[] = ['spice', 'oil', 'basic', 'sauce', 'baking', 'drink', 'other'];
+	// Der angetippte Artikel; das Blatt liest ihn immer frisch aus `items`.
+	let offenKey = $state<string | null>(null);
+	const offen = $derived(items.find((i) => i.key === offenKey) ?? null);
+	let blatt = $state<HTMLDialogElement>();
 
-	const levelConfig: { id: Level; label: string; aktiv: string }[] = [
-		{ id: 'voll', label: 'Voll', aktiv: 'bg-emerald-500 border-emerald-500 text-white' },
-		{ id: 'halb', label: 'Halb', aktiv: 'bg-amber-400 border-amber-400 text-white' },
-		{ id: 'wenig', label: 'Wenig', aktiv: 'bg-orange-500 border-orange-500 text-white' },
-		{ id: 'leer', label: 'Leer', aktiv: 'bg-red-500 border-red-500 text-white' }
+	let entfernt = $state<PantryItem | null>(null);
+	let entferntTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const kategorien: { id: Category; label: string }[] = [
+		{ id: 'spice', label: 'Gewürz' },
+		{ id: 'oil', label: 'Öl/Fett' },
+		{ id: 'basic', label: 'Grundzutat' },
+		{ id: 'sauce', label: 'Sauce' },
+		{ id: 'baking', label: 'Backen/Süßes' },
+		{ id: 'drink', label: 'Getränk' },
+		{ id: 'other', label: 'Sonstiges' }
 	];
+
+	const fuellung: Record<Level, { label: string; hoehe: number }> = {
+		voll: { label: 'Voll', hoehe: 84 },
+		halb: { label: 'Halb', hoehe: 48 },
+		wenig: { label: 'Wenig', hoehe: 18 },
+		leer: { label: 'Leer', hoehe: 0 }
+	};
+
+	function oeffne(item: PantryItem) {
+		offenKey = item.key;
+		blatt?.showModal();
+	}
+
+	function setCategory(item: PantryItem, category: Category) {
+		speichere(item.key, { category }, { name: item.name, category });
+	}
 
 	// Speichert einen einzelnen Artikel sofort; bei Fehler wird der alte Stand wiederhergestellt.
 	async function speichere(key: string, patch: Partial<PantryItem>, body: Record<string, unknown>) {
@@ -81,7 +98,7 @@
 		speichere(item.key, { note: note.trim() }, { name: item.name, note: note.trim() });
 	}
 
-	async function addItem(name = newName, category: Category = newCategory) {
+	async function addItem(name = suche, category: Category = newCategory) {
 		const n = name.trim();
 		const key = normalisiereName(n);
 		if (!key) return;
@@ -92,7 +109,8 @@
 		const jetzt = new Date().toISOString();
 		const neu: PantryItem = { name: n, key, category, level: 'voll', checkedAt: jetzt, note: '' };
 		items = [...items, neu];
-		newName = '';
+		suche = '';
+		filter = 'alle';
 		try {
 			const res = await fetch('/api/pantry', {
 				method: 'POST',
@@ -108,12 +126,35 @@
 
 	async function removeItem(item: PantryItem) {
 		const vorher = items;
+		blatt?.close();
 		items = items.filter((i) => i.key !== item.key);
 		try {
 			const res = await fetch(`/api/pantry?key=${encodeURIComponent(item.key)}`, { method: 'DELETE' });
 			if (!res.ok) throw new Error('Entfernen fehlgeschlagen');
+			entfernt = item;
+			clearTimeout(entferntTimer);
+			entferntTimer = setTimeout(() => (entfernt = null), 7000);
 		} catch (e) {
 			items = vorher;
+			addToast(e instanceof Error ? e.message : 'Fehler', 'error');
+		}
+	}
+
+	async function rueckgaengig() {
+		const item = entfernt;
+		entfernt = null;
+		if (!item || items.some((i) => i.key === item.key)) return;
+		items = [...items, item];
+		const { name, category, level, note, checkedAt } = item;
+		try {
+			const res = await fetch('/api/pantry', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ name, category, level, note, ...(checkedAt ? { checkedAt } : {}) })
+			});
+			if (!res.ok) throw new Error('Wiederherstellen fehlgeschlagen');
+		} catch (e) {
+			items = items.filter((i) => i.key !== item.key);
 			addToast(e instanceof Error ? e.message : 'Fehler', 'error');
 		}
 	}
@@ -150,20 +191,32 @@
 	}
 
 	const nachkaufen = $derived(items.filter((i) => !istVorraetig(i)));
+	const abgelaufen = $derived(items.filter((i) => istAbgelaufen(i.note)));
 	const ungeprueft = $derived(items.filter((i) => langeNichtGeprueft(i.checkedAt)));
 
+	const filterListe = $derived([
+		{ id: 'alle' as const, label: 'Alle', anzahl: items.length },
+		{ id: 'nachkaufen' as const, label: 'Nachkaufen', anzahl: nachkaufen.length },
+		{ id: 'abgelaufen' as const, label: 'Abgelaufen', anzahl: abgelaufen.length },
+		...(ungeprueft.length > 0 || filter === 'ungeprueft' ? [{ id: 'ungeprueft' as const, label: 'Lange nicht geprüft', anzahl: ungeprueft.length }] : [])
+	]);
+
+	const falten = (t: string) => t.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+	const suchwort = $derived(falten(suche.trim()));
+	const kannHinzufuegen = $derived(normalisiereName(suche) !== '' && !items.some((i) => i.key === normalisiereName(suche)));
+
 	const sichtbar = $derived(
-		items
-			.filter((i) => {
-				if (filter === 'alle') return true;
-				if (filter === 'nachkaufen') return !istVorraetig(i);
-				if (filter === 'ungeprueft') return langeNichtGeprueft(i.checkedAt);
-				return i.category === filter;
-			})
-			.sort((a, b) => categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category) || a.name.localeCompare(b.name, 'de'))
+		(filter === 'nachkaufen' ? nachkaufen : filter === 'abgelaufen' ? abgelaufen : filter === 'ungeprueft' ? ungeprueft : items).filter(
+			(i) => !suchwort || falten(`${i.name} ${i.note} ${fachVon(i)}`).includes(suchwort)
+		)
 	);
 
-	const kategorienMitArtikeln = $derived(categoryOrder.filter((c) => items.some((i) => i.category === c)));
+	const regale = $derived(
+		FAECHER.map((fach) => ({
+			fach,
+			artikel: sichtbar.filter((i) => fachVon(i) === fach).sort((a, b) => a.name.localeCompare(b.name, 'de'))
+		})).filter((r) => r.artikel.length > 0)
+	);
 
 	async function alleSichtbarenGeprueft() {
 		const jetzt = new Date().toISOString();
@@ -191,160 +244,291 @@
 		if (tage === 1) return 'gestern geprüft';
 		return `vor ${tage} Tagen geprüft`;
 	}
-
-	const chip = 'shrink-0 min-h-11 px-4 rounded-2xl text-sm font-baloo font-bold border transition-colors cursor-pointer active:scale-95';
-	const chipAus = 'bg-white dark:bg-stone-800 border-orange-100 dark:border-stone-700 text-stone-600 dark:text-stone-300';
-	const chipAn = 'bg-orange-500 border-orange-500 text-white';
 </script>
 
 <svelte:head>
 	<title>Mein Vorrat</title>
 </svelte:head>
 
-<div class="space-y-5 pb-10">
-	<div>
-		<h1 class="font-baloo font-extrabold text-3xl text-stone-900 dark:text-stone-100">Mein Vorrat</h1>
-		<p class="text-stone-400 dark:text-stone-500 font-nunito text-sm">
-			Voll und Halb kommen nicht in die Bring!-Liste, Wenig und Leer schon.
-		</p>
-	</div>
+<div class="pb-20">
+	<h1 class="font-baloo font-extrabold text-3xl text-stone-900 dark:text-stone-100">Mein Vorrat</h1>
+	<p class="text-stone-500 dark:text-stone-400 font-nunito text-sm">
+		Wenig und Leer kommen auf die Bring!-Liste, Voll und Halb nicht.
+	</p>
+
+	<input
+		bind:value={suche}
+		type="search"
+		maxlength="100"
+		autocomplete="off"
+		placeholder="Suchen oder hinzufügen"
+		aria-label="Vorrat durchsuchen oder Artikel hinzufügen"
+		class="mt-4 w-full min-h-12 px-4 bg-white dark:bg-stone-800 dark:text-stone-100 dark:placeholder:text-stone-400 border border-orange-200 dark:border-stone-600 rounded-2xl font-nunito text-base focus:outline-none focus:ring-2 focus:ring-orange-400"
+		onkeydown={(e) => e.key === 'Enter' && kannHinzufuegen && sichtbar.length === 0 && addItem()}
+	/>
+
+	{#if kannHinzufuegen}
+		<div class="mt-2 flex gap-2">
+			<button onclick={() => addItem()} class="flex-1 min-w-0 min-h-12 px-4 rounded-2xl border-2 border-dashed border-orange-500 text-orange-700 dark:text-orange-300 font-baloo font-bold truncate cursor-pointer active:scale-95">
+				„{suche.trim()}“ hinzufügen
+			</button>
+			<select bind:value={newCategory} aria-label="Kategorie für den neuen Artikel" class="min-h-12 px-3 bg-white dark:bg-stone-800 dark:text-stone-100 border border-orange-200 dark:border-stone-600 rounded-2xl font-nunito text-sm">
+				{#each kategorien as k (k.id)}<option value={k.id}>{k.label}</option>{/each}
+			</select>
+		</div>
+	{/if}
 
 	{#if items.length === 0}
-		<div class="bg-amber-50 dark:bg-stone-800 border border-orange-100 dark:border-stone-700 rounded-3xl p-5 text-center">
-			<p class="text-stone-500 dark:text-stone-400 font-nunito mb-3">Starte mit typischen Grundzutaten:</p>
-			<button onclick={addDefaults} class="bg-orange-100 dark:bg-orange-900/30 hover:bg-orange-200 dark:hover:bg-orange-900/50 text-orange-700 dark:text-orange-400 font-baloo font-bold px-5 py-2 rounded-2xl transition-colors cursor-pointer active:scale-95">
-				🚀 Standard-Vorrat hinzufügen
+		<div class="mt-5 bg-white dark:bg-stone-800 border border-orange-100 dark:border-stone-700 rounded-3xl p-5 text-center">
+			<p class="text-stone-500 dark:text-stone-400 font-nunito mb-3">Dein Regal ist noch leer. Starte mit typischen Grundzutaten:</p>
+			<button onclick={addDefaults} class="min-h-12 bg-orange-600 text-white font-baloo font-bold px-5 rounded-2xl cursor-pointer active:scale-95">
+				Standard-Vorrat hinzufügen
 			</button>
 		</div>
-	{/if}
-
-	{#if ungeprueft.length > 0 && items.length > 0}
-		<div class="bg-amber-100 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-3xl p-4 flex items-center justify-between gap-3">
-			<p class="font-nunito text-sm text-amber-800 dark:text-amber-300">
-				⏰ {ungeprueft.length} {ungeprueft.length === 1 ? 'Artikel wurde' : 'Artikel wurden'} seit über {GEPRUEFT_NACH_TAGEN} Tagen nicht geprüft.
-			</p>
-			<button
-				onclick={() => (filter = filter === 'ungeprueft' ? 'alle' : 'ungeprueft')}
-				class="shrink-0 min-h-11 px-4 rounded-2xl bg-amber-500 text-white font-baloo font-bold text-sm cursor-pointer active:scale-95"
-			>
-				{filter === 'ungeprueft' ? 'Alle zeigen' : 'Anzeigen'}
-			</button>
-		</div>
-	{/if}
-
-	<div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-5 space-y-3">
-		<h2 class="font-baloo font-bold text-lg text-stone-900 dark:text-stone-100">Zutat hinzufügen</h2>
-		<div class="flex flex-wrap gap-2">
-			<input
-				bind:value={newName}
-				type="text"
-				placeholder="Kümmel, Kurkuma, …"
-				class="flex-1 min-w-40 min-h-11 px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500"
-				onkeydown={(e) => e.key === 'Enter' && addItem()}
-			/>
-			<select
-				bind:value={newCategory}
-				class="min-h-11 px-3 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500"
-			>
-				{#each categoryOrder as c}
-					<option value={c}>{categoryConfig[c].icon} {categoryConfig[c].label}</option>
-				{/each}
-			</select>
-			<button onclick={() => addItem()} class="min-h-11 min-w-11 bg-orange-500 hover:bg-orange-600 text-white font-baloo font-bold px-4 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer" aria-label="Zutat hinzufügen">
-				+
-			</button>
-		</div>
-	</div>
-
-	{#if items.length > 0}
-		<div class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Filter">
-			<button class="{chip} {filter === 'alle' ? chipAn : chipAus}" onclick={() => (filter = 'alle')}>Alle ({items.length})</button>
-			<button class="{chip} {filter === 'nachkaufen' ? chipAn : chipAus}" onclick={() => (filter = filter === 'nachkaufen' ? 'alle' : 'nachkaufen')}>
-				🛒 Nachkaufen ({nachkaufen.length})
-			</button>
-			{#each kategorienMitArtikeln as c}
-				<button class="{chip} {filter === c ? chipAn : chipAus}" onclick={() => (filter = filter === c ? 'alle' : c)}>
-					{categoryConfig[c].icon} {categoryConfig[c].plural}
-				</button>
+	{:else}
+		<div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter">
+			{#each filterListe as f (f.id)}
+				<button
+					onclick={() => (filter = f.id)}
+					aria-pressed={filter === f.id}
+					class="min-h-11 px-3.5 rounded-2xl text-sm font-baloo font-bold border cursor-pointer active:scale-95 {filter === f.id
+						? 'bg-orange-600 border-orange-600 text-white'
+						: 'bg-white dark:bg-stone-800 border-orange-200 dark:border-stone-600 text-stone-700 dark:text-stone-200'}"
+				>{f.label} {f.anzahl}</button>
 			{/each}
 		</div>
+	{/if}
 
-		<div class="flex items-center justify-between gap-3">
-			<p class="text-sm text-stone-500 dark:text-stone-400 font-nunito">{sichtbar.length} {sichtbar.length === 1 ? 'Artikel' : 'Artikel'}</p>
-			{#if sichtbar.length > 0}
-				<button onclick={alleSichtbarenGeprueft} class="min-h-11 px-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 font-baloo font-bold text-sm cursor-pointer active:scale-95">
-					✓ Alle heute geprüft
-				</button>
-			{/if}
+	{#if filter === 'ungeprueft' && sichtbar.length > 0}
+		<div class="mt-3 flex items-center justify-between gap-3">
+			<p class="font-nunito text-sm text-stone-600 dark:text-stone-300">Seit über {GEPRUEFT_NACH_TAGEN} Tagen nicht nachgesehen.</p>
+			<button onclick={alleSichtbarenGeprueft} class="shrink-0 min-h-11 px-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 font-baloo font-bold text-sm cursor-pointer active:scale-95">
+				Alle heute geprüft
+			</button>
 		</div>
 	{/if}
 
-	<div class="space-y-3">
-		{#each sichtbar as item (item.key)}
-			{@const cfg = categoryConfig[item.category] ?? categoryConfig.basic}
-			{@const q = quellenText(quellen[item.key] ?? [])}
-			{@const alt = langeNichtGeprueft(item.checkedAt)}
-			<div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-4 space-y-3">
-				<div class="flex items-start justify-between gap-2">
-					<div class="min-w-0">
-						<div class="flex items-center gap-2 flex-wrap">
-							<span class="font-baloo font-bold text-lg text-stone-900 dark:text-stone-100 break-words">{item.name}</span>
-							<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold font-nunito {cfg.color} {cfg.darkColor}">{cfg.icon} {cfg.label}</span>
-						</div>
-						<p class="text-xs font-nunito {alt ? 'text-amber-600 dark:text-amber-400 font-semibold' : 'text-stone-400 dark:text-stone-500'}">
-							{alt ? '⏰ ' : ''}{geprueftText(item.checkedAt)}
-						</p>
-					</div>
+	{#each regale as r (r.fach)}
+		<section class="mt-5">
+			<h2 class="flex items-baseline justify-between px-0.5 mb-2 font-baloo font-bold text-lg text-stone-900 dark:text-stone-100">
+				{r.fach}<span class="font-nunito font-semibold text-sm text-stone-500 dark:text-stone-400">{r.artikel.length}</span>
+			</h2>
+			<div class="regal">
+				{#each r.artikel as item (item.key)}
+					{@const alt = istAbgelaufen(item.note)}
 					<button
-						onclick={() => removeItem(item)}
-						class="shrink-0 w-11 h-11 flex items-center justify-center rounded-2xl text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-stone-700 transition-colors cursor-pointer"
-						aria-label="{item.name} entfernen"
-					>×</button>
-				</div>
+						class="glas"
+						onclick={() => oeffne(item)}
+						aria-label="{item.name}, {fuellung[item.level].label}{alt ? ', abgelaufen' : ''}"
+						style:--farbe={glasFarbe(item)}
+						style:--hoehe="{fuellung[item.level].hoehe}%"
+					>
+						<span class="deckel"></span>
+						<span class="koerper"><span class="etikett">{etikett(item.name)}</span></span>
+						{#if alt}<span class="marke">MHD</span>{:else if !istVorraetig(item)}<span class="marke knapp">{fuellung[item.level].label}</span>{/if}
+					</button>
+				{/each}
+			</div>
+		</section>
+	{/each}
 
-				<div class="grid grid-cols-4 gap-2" role="group" aria-label="Füllstand {item.name}">
-					{#each levelConfig as l}
-						<button
-							onclick={() => setLevel(item, l.id)}
-							aria-pressed={item.level === l.id}
-							class="min-h-12 rounded-2xl border text-sm font-baloo font-bold transition-all cursor-pointer active:scale-95 {item.level === l.id ? l.aktiv : 'bg-amber-50 dark:bg-stone-700 border-orange-100 dark:border-stone-600 text-stone-600 dark:text-stone-300'}"
-						>{l.label}</button>
-					{/each}
-				</div>
+	{#if items.length > 0 && sichtbar.length === 0}
+		<p class="text-stone-500 dark:text-stone-400 font-nunito py-6">
+			{suchwort ? 'Nichts gefunden.' : filter === 'nachkaufen' ? 'Nichts nachzukaufen.' : filter === 'abgelaufen' ? 'Nichts abgelaufen.' : 'Alles geprüft.'}
+		</p>
+	{/if}
+</div>
 
-				<div class="flex items-center gap-2 flex-wrap">
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (Escape schließt den Dialog ohnehin) -->
+<dialog
+	bind:this={blatt}
+	aria-labelledby="blatt-titel"
+	onclose={() => (offenKey = null)}
+	onclick={(e) => e.target === blatt && blatt?.close()}
+	class="w-full max-w-lg max-h-[90dvh] m-auto mb-0 sm:mb-auto p-0 rounded-t-3xl sm:rounded-3xl bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 backdrop:bg-black/60"
+>
+	{#if offen}
+		{@const item = offen}
+		{@const alt = istAbgelaufen(item.note)}
+		{@const q = quellenText(quellen[item.key] ?? [])}
+		<div class="p-5 pb-7 space-y-4 font-nunito">
+			<div class="flex items-center gap-3">
+				<h2 id="blatt-titel" class="flex-1 min-w-0 font-baloo font-extrabold text-2xl leading-tight break-words">{item.name}</h2>
+				<button onclick={() => blatt?.close()} aria-label="Schließen" class="shrink-0 w-11 h-11 rounded-2xl bg-amber-50 dark:bg-stone-700 text-2xl leading-none cursor-pointer">×</button>
+			</div>
+
+			<div class="grid grid-cols-4 gap-2" role="group" aria-label="Füllstand {item.name}">
+				{#each LEVELS as l (l)}
 					<button
-						onclick={() => geprueft(item)}
-						class="min-h-11 px-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 font-baloo font-bold text-sm cursor-pointer active:scale-95"
-					>✓ Geprüft heute</button>
-					<button
-						onclick={() => (notizOffen = notizOffen === item.key ? null : item.key)}
-						class="min-h-11 px-4 rounded-2xl bg-stone-100 dark:bg-stone-700 text-stone-600 dark:text-stone-300 font-baloo font-bold text-sm cursor-pointer active:scale-95"
-					>✎ Notiz</button>
-				</div>
+						onclick={() => setLevel(item, l)}
+						aria-pressed={item.level === l}
+						class="min-h-12 rounded-2xl border font-baloo font-bold text-sm cursor-pointer active:scale-95 {item.level === l
+							? 'bg-orange-600 border-orange-600 text-white'
+							: 'bg-amber-50 dark:bg-stone-700 border-orange-200 dark:border-stone-600'}"
+					>{fuellung[l].label}</button>
+				{/each}
+			</div>
 
-				{#if notizOffen === item.key || item.note}
-					<input
-						type="text"
-						value={item.note}
-						maxlength="200"
-						placeholder="Notiz (z. B. Marke, Regalplatz)"
-						onchange={(e) => speichereNotiz(item, e.currentTarget.value)}
-						class="w-full min-h-11 px-4 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500"
-					/>
-				{/if}
-
-				{#if q.gibt.length > 0 || q.gibtNicht.length > 0}
-					<div class="text-xs font-nunito space-y-0.5 text-stone-500 dark:text-stone-400">
-						{#if q.gibt.length > 0}<p>🏪 gibt es bei: {q.gibt.join(' · ')}</p>{/if}
-						{#if q.gibtNicht.length > 0}<p>🚫 nicht bei: {q.gibtNicht.join(' · ')}</p>{/if}
-						<p class="text-stone-400 dark:text-stone-500">Preise sind Richtwerte vom angegebenen Datum.</p>
-					</div>
+			<div class="flex items-center justify-between gap-3">
+				<p class="text-sm text-stone-600 dark:text-stone-300">{geprueftText(item.checkedAt)}</p>
+				{#if tageSeitPruefung(item.checkedAt) !== 0}
+					<button onclick={() => geprueft(item)} class="shrink-0 min-h-11 px-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 font-baloo font-bold text-sm cursor-pointer active:scale-95">Heute geprüft</button>
 				{/if}
 			</div>
-		{/each}
-		{#if items.length > 0 && sichtbar.length === 0}
-			<p class="text-center text-stone-400 dark:text-stone-500 font-nunito py-6">Nichts in dieser Auswahl.</p>
-		{/if}
+
+			<label class="block text-sm font-bold">
+				Notiz
+				<input
+					type="text"
+					value={item.note}
+					maxlength="200"
+					placeholder="Marke, Menge, MHD 03/2027"
+					onchange={(e) => speichereNotiz(item, e.currentTarget.value)}
+					class="mt-1 w-full min-h-12 px-4 bg-amber-50 dark:bg-stone-700 dark:placeholder:text-stone-400 border border-orange-200 dark:border-stone-600 rounded-2xl font-medium text-base focus:outline-none focus:ring-2 focus:ring-orange-400"
+				/>
+			</label>
+
+			<label class="block text-sm font-bold">
+				Kategorie
+				<select
+					value={item.category}
+					onchange={(e) => setCategory(item, e.currentTarget.value as Category)}
+					class="mt-1 w-full min-h-12 px-3 bg-amber-50 dark:bg-stone-700 border border-orange-200 dark:border-stone-600 rounded-2xl font-medium text-base"
+				>
+					{#each kategorien as k (k.id)}<option value={k.id}>{k.label}</option>{/each}
+				</select>
+			</label>
+
+			{#if q.gibt.length > 0 || q.gibtNicht.length > 0}
+				<div class="text-sm text-stone-600 dark:text-stone-300">
+					{#if q.gibt.length > 0}<p>Gibt es bei: {q.gibt.join(' · ')}</p>{/if}
+					{#if q.gibtNicht.length > 0}<p>Nicht bei: {q.gibtNicht.join(' · ')}</p>{/if}
+					<p class="text-stone-500 dark:text-stone-400">Preise sind Richtwerte vom angegebenen Datum.</p>
+				</div>
+			{/if}
+
+			<div class="grid grid-cols-2 gap-2">
+				<button onclick={() => speichereNotiz(item, setzeAbgelaufen(item.note, !alt))} class="min-h-12 rounded-2xl border border-orange-200 dark:border-stone-600 font-baloo font-bold text-sm cursor-pointer active:scale-95">
+					{alt ? 'Doch noch gut' : 'Ist abgelaufen'}
+				</button>
+				<button onclick={() => removeItem(item)} class="min-h-12 rounded-2xl border border-red-200 dark:border-red-900 text-red-700 dark:text-red-300 font-baloo font-bold text-sm cursor-pointer active:scale-95">Entfernen</button>
+			</div>
+		</div>
+	{/if}
+</dialog>
+
+{#if entfernt}
+	<div role="status" class="fixed z-40 inset-x-4 bottom-5 max-w-md mx-auto flex items-center justify-between gap-3 pl-4 pr-2 py-2 rounded-2xl bg-stone-800 dark:bg-stone-700 text-white shadow-lg font-nunito">
+		<span class="min-w-0 truncate">{entfernt.name} entfernt</span>
+		<button onclick={rueckgaengig} class="shrink-0 min-h-11 px-3 text-orange-300 font-baloo font-bold cursor-pointer">Rückgängig</button>
 	</div>
-</div>
+{/if}
+
+<style>
+	.regal {
+		--wand: #f8ead0;
+		--holz: #b07a45;
+		--kante: #8a5a2e;
+		--glas: #ffffffb0;
+		--rand: #c9b79a;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+		grid-auto-rows: 134px;
+		padding: 0 6px;
+		border: 6px solid var(--holz);
+		border-bottom: 0;
+		border-radius: 12px;
+		background: repeating-linear-gradient(var(--wand) 0 122px, var(--holz) 122px 130px, var(--kante) 130px 134px);
+	}
+	:global(.dark) .regal {
+		--wand: #2b231d;
+		--holz: #7a5230;
+		--kante: #553619;
+		--glas: #ffffff1c;
+		--rand: #7d7066;
+	}
+	.glas {
+		position: relative;
+		min-width: 0;
+		padding: 0 5px 12px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-end;
+		cursor: pointer;
+	}
+	.glas:focus-visible {
+		outline: 3px solid #f59e0b;
+		outline-offset: -3px;
+		border-radius: 14px;
+	}
+	.deckel {
+		width: 62%;
+		height: 13px;
+		border-radius: 5px 5px 2px 2px;
+		background: linear-gradient(90deg, #57504a, #8a817a 35%, #3f3a36);
+	}
+	.koerper {
+		position: relative;
+		width: 100%;
+		max-width: 112px;
+		height: 90px;
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+		border: 2px solid var(--rand);
+		border-radius: 13px 13px 9px 9px;
+		background: var(--glas);
+	}
+	.koerper::before {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		height: var(--hoehe);
+		background: linear-gradient(90deg, #0002, transparent 30%, transparent 70%, #0003), var(--farbe);
+		transition: height 0.35s;
+	}
+	.koerper::after {
+		content: '';
+		position: absolute;
+		inset: 8px auto 10px 7px;
+		width: 5px;
+		border-radius: 4px;
+		background: #ffffff59;
+	}
+	.etikett {
+		position: relative;
+		z-index: 1;
+		width: calc(100% - 8px);
+		max-height: 78px;
+		overflow: hidden;
+		padding: 6px 2px;
+		border-radius: 4px;
+		background: #fffaf0;
+		color: #1c1917;
+		box-shadow: 0 1px 2px #0004;
+		font: 700 13px/1.15 var(--font-nunito);
+		text-align: center;
+		hyphens: manual;
+		overflow-wrap: anywhere;
+	}
+	.marke {
+		position: absolute;
+		z-index: 2;
+		top: 4px;
+		right: 2px;
+		padding: 4px 6px;
+		border-radius: 9px;
+		background: #b91c1c;
+		color: #fff;
+		font: 800 13px/1 var(--font-nunito);
+	}
+	.marke.knapp {
+		background: #c2410c;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.koerper::before {
+			transition: none;
+		}
+	}
+</style>
