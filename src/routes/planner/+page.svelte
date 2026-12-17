@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { addToast } from '$lib/stores/toast.svelte';
 	import { untrack } from 'svelte';
 
@@ -57,6 +58,7 @@
 		try {
 			const res = await fetch('/api/planner/shopping-list', { method: 'POST' });
 			const data = await res.json();
+			if (res.status === 409) void goto('/verbindungen');
 			if (!res.ok) throw new Error(data.message || 'Fehlgeschlagen');
 			const count = data.added ?? 0;
 			addToast(count > 0 ? `${count} Zutaten zu Bring! hinzugefügt 🛒` : (data.message ?? 'Alles schon im Vorrat!'), 'success');

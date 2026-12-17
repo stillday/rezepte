@@ -1,6 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { error } from '@sveltejs/kit';
-import { env } from '$env/dynamic/private';
 
 const RECIPE_SCHEMA = `{
   "title": "string (max 200 Zeichen)",
@@ -32,12 +30,6 @@ Captions sind informell (Emojis, Hashtags, Erzählton). Extrahiere Zutaten und S
 Gib NUR gültiges JSON zurück (kein Markdown, kein Text davor/danach):
 ${RECIPE_SCHEMA}
 Tags nur setzen wenn wirklich passend. Nährwerte pro Portion schätzen.`;
-
-export function getGeminiModel() {
-	// Modell per Env überschreibbar — falls Google ein Modell abschaltet, ohne Code-Deploy umstellbar.
-	const model = env.GEMINI_MODEL || 'gemini-2.5-flash';
-	return new GoogleGenerativeAI(env.GEMINI_API_KEY!).getGenerativeModel({ model });
-}
 
 export function parseRecipeJson(text: string): Record<string, unknown> {
 	const match = text.match(/\{[\s\S]*\}/);

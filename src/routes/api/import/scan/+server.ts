@@ -1,6 +1,8 @@
 import { json, error, isHttpError } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getGeminiModel, SCAN_PROMPT, parseRecipeJson } from '$lib/server/gemini';
+import { SCAN_PROMPT, parseRecipeJson } from '$lib/server/gemini';
+import { kiFuer, kiText } from '$lib/server/ki';
+import { connectMongoose } from '$lib/server/mongoose';
 
 const MAX_BASE64_BYTES = 8 * 1024 * 1024; // 8 MB
 
@@ -18,12 +20,9 @@ export const POST: RequestHandler = async (event) => {
 	const imgType = validTypes.includes(mediaType) ? mediaType : 'image/jpeg';
 
 	try {
-		const model = getGeminiModel();
-		const result = await model.generateContent([
-			SCAN_PROMPT,
-			{ inlineData: { data: imageBase64, mimeType: imgType } }
-		]);
-		return json(parseRecipeJson(result.response.text()));
+		await connectMongoose();
+		const ki = await kiFuer({ id: session.user.id, email: session.user.email });
+		return json(parseRecipeJson(await kiText(ki, SCAN_PROMPT, { base64: imageBase64, mimeType: imgType })));
 	} catch (e) {
 		if (isHttpError(e)) throw e;
 		throw error(502, 'KI-Analyse fehlgeschlagen — bitte erneut versuchen');

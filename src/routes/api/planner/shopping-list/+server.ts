@@ -1,4 +1,4 @@
-import { json, error } from '@sveltejs/kit';
+import { json, error, isHttpError } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { connectMongoose } from '$lib/server/mongoose';
 import { WeekPlan } from '$lib/server/models/WeekPlan';
@@ -25,10 +25,11 @@ export const POST: RequestHandler = async (event) => {
 	const ingredients = recipes.flatMap((r) => r.ingredients ?? []);
 
 	try {
-		const result = await addIngredientsToBring(ingredients, pantry?.items ?? []);
+		const result = await addIngredientsToBring({ id: session.user.id, email: session.user.email }, ingredients, pantry?.items ?? []);
 		if (result.added === 0) return json({ added: 0, message: 'Alle Zutaten im Vorrat vorhanden' });
 		return json(result);
-	} catch {
+	} catch (e) {
+		if (isHttpError(e)) throw e; // z.B. „Verbinde zuerst dein eigenes Bring!-Konto“
 		throw error(502, 'Bring! nicht erreichbar — bitte erneut versuchen');
 	}
 };

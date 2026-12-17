@@ -18,8 +18,12 @@ export const { handle: authHandle, signIn, signOut } = SvelteKitAuth({
 	secret: AUTH_SECRET,
 	callbacks: {
 		session({ session, user }) {
-			session.user.id = user.id;
-			return session;
+			// Nur das Nötige ausgeben: das Original enthält auch den Sitzungs-Token,
+			// und die Sitzung geht über das Layout an den Browser.
+			return {
+				expires: session.expires,
+				user: { id: user.id, name: user.name, email: user.email, image: user.image }
+			};
 		}
 	}
 });

@@ -10,7 +10,22 @@ const config = {
 		// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
 		// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
 		// See https://svelte.dev/docs/kit/adapters for more information about adapters.
-		adapter: adapter({ bodySizeLimit: 10 * 1024 * 1024 })
+		adapter: adapter({ bodySizeLimit: 10 * 1024 * 1024 }),
+		csp: {
+			directives: {
+				'default-src': ['self'],
+				'script-src': ['self'],
+				'style-src': ['self', 'unsafe-inline', 'https://fonts.googleapis.com'],
+				'font-src': ['self', 'https://fonts.gstatic.com'],
+				// Rezeptbilder kommen von den Ursprungsseiten, der Foto-Scan liest data:-Bilder
+				'img-src': ['self', 'data:', 'https:'],
+				'connect-src': ['self'],
+				'object-src': ['none'],
+				'base-uri': ['self'],
+				'form-action': ['self', 'https://accounts.google.com'],
+				'frame-ancestors': ['none']
+			}
+		}
 	}
 };
 

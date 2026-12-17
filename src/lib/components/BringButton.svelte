@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { addToast } from '$lib/stores/toast.svelte';
 
 	interface Props {
@@ -22,7 +23,8 @@
 
 			const data = await res.json();
 
-			if (!res.ok) throw new Error(data.error || 'Fehler');
+			if (res.status === 409) void goto('/verbindungen');
+			if (!res.ok) throw new Error(data.message || 'Fehler');
 
 			bouncing = true;
 			setTimeout(() => (bouncing = false), 600);

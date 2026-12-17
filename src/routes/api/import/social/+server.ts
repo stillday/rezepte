@@ -3,7 +3,10 @@ import type { RequestHandler } from './$types';
 import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { env } from '$env/dynamic/private';
-import { getGeminiModel, SOCIAL_PROMPT, parseRecipeJson } from '$lib/server/gemini';
+import { SOCIAL_PROMPT, parseRecipeJson } from '$lib/server/gemini';
+import { kiFuer, kiText } from '$lib/server/ki';
+import { istBesitzer } from '$lib/server/besitzer';
+import { connectMongoose } from '$lib/server/mongoose';
 
 // Nur diese Hosts dürfen an yt-dlp übergeben werden (kein beliebiger Extractor → kein SSRF/Abuse).
 const ALLOWED_HOSTS = new Set([
@@ -38,7 +41,7 @@ function cookieArgs(): string[] {
 	return file && existsSync(file) ? ['--cookies', file] : [];
 }
 
-function runYtDlpOnce(url: string): Promise<YtDlpInfo> {
+function runYtDlpOnce(url: string, mitCookies: boolean): Promise<YtDlpInfo> {
 	return new Promise((resolve, reject) => {
 		execFile(
 			'yt-dlp',
@@ -51,7 +54,7 @@ function runYtDlpOnce(url: string): Promise<YtDlpInfo> {
 				'--retries', '2',
 				'--extractor-retries', '2',
 				'--user-agent', BROWSER_UA,
-				...cookieArgs(),
+				...(mitCookies ? cookieArgs() : []),
 				'--', // verhindert, dass die URL als Option interpretiert wird
 				url
 			],
@@ -70,11 +73,11 @@ function runYtDlpOnce(url: string): Promise<YtDlpInfo> {
 
 // Instagram drosselt Server-IPs sporadisch → bei Fehler ODER leerer Caption einmal erneut versuchen.
 // Erkennt IGs „login required / rate-limit" und meldet das gezielt.
-async function fetchPostInfo(url: string): Promise<YtDlpInfo> {
+async function fetchPostInfo(url: string, mitCookies: boolean): Promise<YtDlpInfo> {
 	let info: YtDlpInfo | null = null;
 	let stderr = '';
 	try {
-		info = await runYtDlpOnce(url);
+		info = await runYtDlpOnce(url, mitCookies);
 	} catch (e) {
 		stderr = e instanceof YtDlpError ? e.stderr : '';
 		info = null;
@@ -82,13 +85,13 @@ async function fetchPostInfo(url: string): Promise<YtDlpInfo> {
 	if (!info || (info.description || '').trim().length < 30) {
 		await sleep(1500);
 		try {
-			info = await runYtDlpOnce(url);
+			info = await runYtDlpOnce(url, mitCookies);
 		} catch (e) {
 			stderr = e instanceof YtDlpError ? e.stderr : stderr;
 			if (/login required|rate-?limit|cookies|not available/i.test(stderr)) {
 				throw error(
 					502,
-					'Instagram verlangt für diesen Abruf eine Anmeldung (die Server-IP ist gedrosselt). TikTok-Links funktionieren ohne Anmeldung; für Instagram müssten Login-Cookies hinterlegt werden.'
+					'Instagram verlangt für diesen Abruf eine Anmeldung (die Server-IP ist gedrosselt). TikTok-Links funktionieren ohne Anmeldung. Alternativ: Screenshot der Beschreibung über „Foto“ importieren.'
 				);
 			}
 			throw error(502, 'Abruf gerade nicht möglich — bitte in ein paar Sekunden erneut versuchen.');
@@ -140,14 +143,20 @@ export const POST: RequestHandler = async (event) => {
 		throw error(400, 'Nur Instagram- oder TikTok-Links erlaubt');
 	}
 
+	// Erst prüfen, ob dieser Nutzer eine KI hat, dann abrufen.
+	await connectMongoose();
+	const ki = await kiFuer({ id: session.user.id, email: session.user.email });
+	// Das hinterlegte Instagram-Konto und die Cookies gehören dem Betreiber und gelten nur für ihn.
+	const besitzer = istBesitzer(session.user.email);
+
 	// Instagram mit hinterlegten Login-Credentials → angemeldete Session (instagrapi).
 	// Sonst (TikTok, oder IG ohne Credentials) → yt-dlp (nutzt optional die Cookie-Datei).
 	const isInstagram = u.hostname === 'instagram.com' || u.hostname.endsWith('.instagram.com');
-	const useInstagrapi = isInstagram && !!env.IG_USERNAME && !!env.IG_PASSWORD;
+	const useInstagrapi = isInstagram && besitzer && !!env.IG_USERNAME && !!env.IG_PASSWORD;
 
 	let info: YtDlpInfo;
 	try {
-		info = useInstagrapi ? await fetchViaInstagrapi(u.toString()) : await fetchPostInfo(u.toString());
+		info = useInstagrapi ? await fetchViaInstagrapi(u.toString()) : await fetchPostInfo(u.toString(), besitzer);
 	} catch (e) {
 		if (isHttpError(e)) throw e; // gezielte Meldung aus fetchPostInfo durchreichen
 		const detail = e instanceof YtDlpError ? e.stderr : '';
@@ -163,10 +172,8 @@ export const POST: RequestHandler = async (event) => {
 	}
 
 	try {
-		const model = getGeminiModel();
 		const safeCaption = caption.replace(/<\/?\s*CONTENT\s*>/gi, '').slice(0, 8000);
-		const result = await model.generateContent(`${SOCIAL_PROMPT}\n\n<CONTENT>\n${safeCaption}\n</CONTENT>`);
-		const recipe = parseRecipeJson(result.response.text());
+		const recipe = parseRecipeJson(await kiText(ki, `${SOCIAL_PROMPT}\n\n<CONTENT>\n${safeCaption}\n</CONTENT>`));
 
 		if (!recipe.title) throw error(422, 'Im Beitrag wurde kein Rezept erkannt');
 

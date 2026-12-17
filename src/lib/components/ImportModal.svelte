@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { addToast } from '$lib/stores/toast.svelte';
 
 	interface Props {
@@ -36,6 +37,10 @@
 				body: JSON.stringify({ url: url.trim() })
 			});
 			const data = await res.json();
+			if (res.status === 409) {
+				onclose();
+				void goto('/verbindungen');
+			}
 			if (!res.ok) throw new Error(data.message || 'Import fehlgeschlagen');
 			onimport(data);
 			onclose();
@@ -90,6 +95,10 @@
 				body: JSON.stringify({ imageBase64: base64, mediaType })
 			});
 			const data = await res.json();
+			if (res.status === 409) {
+				onclose();
+				void goto('/verbindungen');
+			}
 			if (!res.ok) throw new Error(data.message || 'Scan fehlgeschlagen');
 			onimport(data);
 			onclose();

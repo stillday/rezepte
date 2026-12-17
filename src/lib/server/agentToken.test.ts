@@ -52,6 +52,8 @@ describe('Mira-Zugang', () => {
 		expect(istErlaubt('POST', '/api/household/join')).toBe(false);
 		expect(istErlaubt('PUT', '/api/pantry')).toBe(false);
 		expect(istErlaubt('POST', '/api/import/social')).toBe(false);
+		expect(istErlaubt('POST', '/api/verbindungen/bring')).toBe(false);
+		expect(istErlaubt('DELETE', '/api/verbindungen/ki')).toBe(false);
 		expect(istErlaubt('POST', '/api/import/scan')).toBe(false);
 		expect(istErlaubt('GET', '/api/recipes/../household')).toBe(false);
 		expect(istErlaubt('GET', `/api/recipes/${id}/x`)).toBe(false);
