@@ -4,8 +4,29 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: deploy-rezepte
+  cancel-in-progress: false
+
 jobs:
+  # Ohne grüne Prüfung kein Deploy
+  pruefen:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm audit --audit-level=critical --omit=dev
+
   build-and-deploy:
+    needs: pruefen
     runs-on: ubuntu-latest
     permissions:
       contents: read
