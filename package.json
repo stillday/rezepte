@@ -29,8 +29,6 @@
   "dependencies": {
     "@auth/mongodb-adapter": "^3.11.2",
     "@auth/sveltekit": "^1.11.2",
-    "@google/generative-ai": "^0.21.0",
-    "bring-shopping": "^2.0.1",
     "mongodb": "^7.10.0",
     "mongoose": "^9.6.2",
     "undici": "^7.27.2",

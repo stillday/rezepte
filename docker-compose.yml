@@ -13,6 +13,7 @@ services:
       BRING_EMAIL: ${BRING_EMAIL}
       BRING_PASSWORD: ${BRING_PASSWORD}
       BRING_LIST_UUID: ${BRING_LIST_UUID:-}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
       ORIGIN: https://rezepte.gilneas.at
       # Mira-Zugang (Bearer-Schlüssel, nur Hash hier); leer = aus. Siehe src/lib/server/agentToken.ts
       MIRA_TOKEN_SHA256: ${MIRA_TOKEN_SHA256:-}

@@ -58,6 +58,7 @@ jobs:
             BRING_EMAIL=${{ secrets.BRING_EMAIL }}
             BRING_PASSWORD=${{ secrets.BRING_PASSWORD }}
             BRING_LIST_UUID=${{ secrets.BRING_LIST_UUID }}
+            OWNER_EMAIL=${{ secrets.OWNER_EMAIL }}
             IG_USERNAME=${{ secrets.IG_USERNAME }}
             IG_PASSWORD=${{ secrets.IG_PASSWORD }}
             IG_TOTP_SECRET=${{ secrets.IG_TOTP_SECRET }}

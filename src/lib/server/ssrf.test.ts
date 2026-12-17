@@ -53,3 +53,8 @@ describe('isPrivateIp', () => {
 		expect(isPrivateIp('2606:4700:4700::1111')).toBe(false);
 	});
 });
+
+describe('isPrivateIp: weitere Sonderadressen', () => {
+	it.each(['100.64.0.1', '224.0.0.1', '::ffff:7f00:1', '64:ff9b::7f00:1', '2002:7f00:1::', 'fe80::1'])('sperrt %s', (ip) => expect(isPrivateIp(ip)).toBe(true));
+	it.each(['1.1.1.1', '2a00:1450:4014:80e::200e', '::ffff:1.1.1.1'])('erlaubt %s', (ip) => expect(isPrivateIp(ip)).toBe(false));
+});

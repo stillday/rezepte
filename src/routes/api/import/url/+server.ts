@@ -4,7 +4,9 @@ import dnsp from 'node:dns/promises';
 import dns from 'node:dns';
 import net from 'node:net';
 import { fetch as undiciFetch, Agent, buildConnector } from 'undici';
-import { getGeminiModel, URL_PROMPT, parseRecipeJson } from '$lib/server/gemini';
+import { URL_PROMPT, parseRecipeJson } from '$lib/server/gemini';
+import { kiFuer, kiText } from '$lib/server/ki';
+import { connectMongoose } from '$lib/server/mongoose';
 import { extractJsonLdRecipe } from '$lib/server/recipeJsonLd';
 import { isPrivateIp } from '$lib/server/ssrf';
 
@@ -47,12 +49,27 @@ const baseConnector = buildConnector({
 
 const ssrfAgent = new Agent({
 	connect(options, callback) {
-		if (options.hostname && net.isIP(options.hostname) && isPrivateIp(options.hostname)) {
+		const host = (options.hostname ?? '').replace(/^\[|\]$/g, ''); // IPv6 steht in eckigen Klammern
+		if (net.isIP(host) && isPrivateIp(host)) {
 			return callback(new Error('SSRF: nicht-öffentliche IP blockiert'), null);
 		}
 		return baseConnector(options, callback);
 	}
 });
+
+const MAX_HTML_BYTES = 8 * 1024 * 1024;
+
+/** Liest höchstens `max` Bytes, damit eine riesige Antwort den Server nicht lahmlegt. */
+async function textBegrenzt(res: { body: AsyncIterable<Uint8Array> | null }, max: number): Promise<string> {
+	const teile: Uint8Array[] = [];
+	let groesse = 0;
+	for await (const teil of res.body ?? []) {
+		groesse += teil.byteLength;
+		if (groesse > max) throw new Error('Seite zu groß');
+		teile.push(teil);
+	}
+	return Buffer.concat(teile).toString('utf8');
+}
 
 export const POST: RequestHandler = async (event) => {
 	const session = await event.locals.auth();
@@ -76,7 +93,7 @@ export const POST: RequestHandler = async (event) => {
 				redirect: 'follow',
 				dispatcher: ssrfAgent
 			});
-			html = await res.text();
+			html = await textBegrenzt(res, MAX_HTML_BYTES);
 		} finally {
 			clearTimeout(timeout);
 		}
@@ -91,7 +108,9 @@ export const POST: RequestHandler = async (event) => {
 		return json({ ...structured, sourceUrl: safeUrl });
 	}
 
-	// 2. Fallback: KI-Extraktion aus dem Seitentext.
+	// 2. Fallback: KI-Extraktion aus dem Seitentext, mit dem Schlüssel dieses Nutzers.
+	await connectMongoose();
+	const ki = await kiFuer({ id: session.user.id, email: session.user.email });
 	const pageText = html
 		.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
 		.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
@@ -101,10 +120,9 @@ export const POST: RequestHandler = async (event) => {
 		.slice(0, 12000);
 
 	try {
-		const model = getGeminiModel();
 		const safeContent = pageText.replace(/<\/?\s*CONTENT\s*>/gi, '');
-		const result = await model.generateContent(`${URL_PROMPT}\n\n<CONTENT>\n${safeContent}\n</CONTENT>`);
-		const recipe = parseRecipeJson(result.response.text());
+		const antwort = await kiText(ki, `${URL_PROMPT}\n\n<CONTENT>\n${safeContent}\n</CONTENT>`);
+		const recipe = parseRecipeJson(antwort);
 		recipe.sourceUrl = safeUrl;
 		return json(recipe);
 	} catch (e) {

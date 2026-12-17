@@ -44,6 +44,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
 		path.startsWith('/household') ||
 		path.startsWith('/planner') ||
 		path.startsWith('/kochbuecher') ||
+		path.startsWith('/verbindungen') ||
 		(path.startsWith('/api/') && !path.startsWith('/api/auth'));
 
 	if (!isProtected) return resolve(event);
@@ -57,6 +58,13 @@ const authGuard: Handle = async ({ event, resolve }) => {
 	if (path.startsWith('/api/import/') && session.user?.id) {
 		if (!checkRateLimit(`import:${session.user.id}`, 10, 60_000)) {
 			throw error(429, 'Zu viele Anfragen — bitte warte eine Minute');
+		}
+	}
+
+	// Schützt fremde Bring!-Konten und KI-Anbieter davor, dass hier Zugänge durchprobiert werden.
+	if (path.startsWith('/api/verbindungen/') && session.user?.id) {
+		if (!checkRateLimit(`verbindungen:${session.user.id}`, 10, 5 * 60_000)) {
+			throw error(429, 'Zu viele Versuche — bitte in ein paar Minuten erneut versuchen');
 		}
 	}
 

@@ -26,6 +26,7 @@
 					<a href="/pantry" class="shrink-0 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Vorrat</a>
 					<a href="/stores" class="shrink-0 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Shops</a>
 					<a href="/household" class="shrink-0 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Haushalt</a>
+					<a href="/verbindungen" class="shrink-0 text-xs sm:text-sm font-semibold text-stone-600 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 transition-colors">Verbindungen</a>
 					<button
 						onclick={() => theme.toggle()}
 						aria-label={theme.dark ? 'Light Mode aktivieren' : 'Dark Mode aktivieren'}
