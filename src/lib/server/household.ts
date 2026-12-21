@@ -5,6 +5,11 @@ import { HouseholdMember } from './models/HouseholdMember';
 import { Recipe } from './models/Recipe';
 import { Pantry } from './models/Pantry';
 import clientPromise from './mongoClient';
+import { personenUebernehmen, type PersonenIn } from './bewertungInput';
+import type { Person } from '$lib/bewertung';
+import type { z } from 'zod';
+
+type PersonenEingabe = z.infer<typeof PersonenIn>['personen'];
 
 function generateInviteCode(): string {
 	// 24 Bytes (192 Bit) statt eines kurzen Codes — der Join-Endpoint erfordert zwar bereits
@@ -99,4 +104,24 @@ export async function joinHouseholdByCode(userId: string, code: string): Promise
 	}
 
 	return { householdId: targetId, name: target.name };
+}
+
+/** Personen des Haushalts (wer mitisst), für die Bewertungen. */
+export async function getPersonen(householdId: string): Promise<Person[]> {
+	const h = await Household.findById(householdId).select('personen').lean();
+	return (h?.personen ?? []).map((p: Person) => ({ id: p.id, name: p.name }));
+}
+
+/** Ersetzt die Personenliste; Bewertungen entfernter Personen werden aus den Rezepten des Haushalts genommen. */
+export async function setPersonen(householdId: string, eingabe: PersonenEingabe): Promise<Person[]> {
+	const bisher = await getPersonen(householdId);
+	const { personen, entfernt } = personenUebernehmen(eingabe, bisher);
+	await Household.updateOne({ _id: householdId }, { $set: { personen } });
+	if (entfernt.length) {
+		await Recipe.updateMany(
+			{ householdId, 'ratings.personId': { $in: entfernt } },
+			{ $pull: { ratings: { personId: { $in: entfernt } } } }
+		);
+	}
+	return personen;
 }

@@ -2,6 +2,7 @@
 	import TagChip from '$lib/components/TagChip.svelte';
 	import NutritionBadge from '$lib/components/NutritionBadge.svelte';
 	import BringButton from '$lib/components/BringButton.svelte';
+	import RatingPanel from '$lib/components/RatingPanel.svelte';
 	import { addToast } from '$lib/stores/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { scaleAmount } from '$lib/scaleAmount';
@@ -109,6 +110,8 @@
 			{/if}
 		</div>
 	</div>
+
+	<RatingPanel recipeId={r.id} personen={data.personen} favorite={r.favorite} ratings={r.ratings} />
 
 	{#if r.ingredients?.length}
 		<div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-6 animate-fade-up">

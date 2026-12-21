@@ -1,6 +1,6 @@
 /**
  * Mira-Zugang: ein persönlicher API-Schlüssel, mit dem Mira (Jans Assistentin) im Namen von Jans Konto
- * Rezepte lesen und anlegen, den Wochenplan pflegen und Zutaten an Bring! schicken kann.
+ * Rezepte lesen, anlegen und bewerten, den Wochenplan pflegen und Zutaten an Bring! schicken kann.
  *
  * Konfiguration (beides nötig, sonst ist der Zugang aus):
  *   MIRA_TOKEN_SHA256  SHA-256 des Schlüssels als Hex (der Schlüssel selbst liegt nur bei Mira, Datei mit Rechten 600)
@@ -21,6 +21,9 @@ export const ERLAUBT: { methode: string; pfad: RegExp }[] = [
 	{ methode: 'POST', pfad: /^\/api\/recipes$/ },
 	{ methode: 'GET', pfad: new RegExp(`^/api/recipes/${OBJECT_ID}$`) },
 	{ methode: 'PUT', pfad: new RegExp(`^/api/recipes/${OBJECT_ID}$`) },
+	// Bewertung: Favorit und „wem schmeckt's“ setzen; Personenliste nur lesen (Ändern könnte Bewertungen löschen)
+	{ methode: 'PUT', pfad: new RegExp(`^/api/recipes/${OBJECT_ID}/bewertung$`) },
+	{ methode: 'GET', pfad: /^\/api\/household\/personen$/ },
 	{ methode: 'GET', pfad: /^\/api\/planner$/ },
 	{ methode: 'PUT', pfad: /^\/api\/planner$/ },
 	{ methode: 'POST', pfad: /^\/api\/planner\/shopping-list$/ },

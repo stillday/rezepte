@@ -3,6 +3,7 @@
 	import FilterBar from '$lib/components/FilterBar.svelte';
 	import ImportModal from '$lib/components/ImportModal.svelte';
 	import { goto } from '$app/navigation';
+	import { sichtbareBewertungen, urteilVon } from '$lib/bewertung';
 
 	let { data } = $props();
 
@@ -10,6 +11,9 @@
 	let activeTags = $state<string[]>([]);
 	let maxCalories = $state<number | undefined>(undefined);
 	let showImportModal = $state(false);
+	let nurFavoriten = $state(false);
+	let nurOffen = $state(false);
+	let schmecktFuer = $state<string[]>([]);
 
 	const filtered = $derived(
 		data.recipes.filter((r) => {
@@ -20,7 +24,10 @@
 				r.ingredients?.some((i: { name: string }) => i.name.toLowerCase().includes(q));
 			const matchTags = activeTags.length === 0 || activeTags.every((t) => r.tags?.includes(t));
 			const matchCal = !maxCalories || !r.nutrition?.calories || r.nutrition.calories <= maxCalories;
-			return matchSearch && matchTags && matchCal;
+			const matchFav = !nurFavoriten || r.favorite;
+			const matchOffen = !nurOffen || !data.personen.some((p) => urteilVon(r.ratings, p.id));
+			const matchSchmeckt = schmecktFuer.every((id) => urteilVon(r.ratings, id) === 'gut');
+			return matchSearch && matchTags && matchCal && matchFav && matchOffen && matchSchmeckt;
 		})
 	);
 
@@ -30,6 +37,10 @@
 		} else {
 			activeTags = [...activeTags, tag];
 		}
+	}
+
+	function toggleSchmeckt(id: string) {
+		schmecktFuer = schmecktFuer.includes(id) ? schmecktFuer.filter((x) => x !== id) : [...schmecktFuer, id];
 	}
 
 	async function handleImport(recipe: object) {
@@ -69,6 +80,13 @@
 		onsearchchange={(v) => (search = v)}
 		ontagtoggle={toggleTag}
 		oncalorieschange={(v) => (maxCalories = v)}
+		personen={data.personen}
+		{nurFavoriten}
+		{nurOffen}
+		{schmecktFuer}
+		onfavoritentoggle={() => (nurFavoriten = !nurFavoriten)}
+		onoffentoggle={() => (nurOffen = !nurOffen)}
+		onschmecktoggle={toggleSchmeckt}
 	/>
 </div>
 
@@ -100,6 +118,8 @@
 				nutrition={recipe.nutrition}
 				imageUrl={recipe.imageUrl}
 				index={i}
+				favorite={recipe.favorite}
+				bewertungen={sichtbareBewertungen(recipe.ratings, data.personen)}
 			/>
 		{/each}
 	</div>

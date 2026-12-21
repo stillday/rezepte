@@ -45,6 +45,13 @@ describe('Mira-Zugang', () => {
 			expect(istErlaubt('PUT', `/api/${basis}/nicht-gueltig`)).toBe(false);
 		}
 	});
+	it('erlaubt Bewertungen setzen und Personen lesen, aber nicht Personen ändern', () => {
+		expect(istErlaubt('PUT', `/api/recipes/${id}/bewertung`)).toBe(true);
+		expect(istErlaubt('GET', '/api/household/personen')).toBe(true);
+		expect(istErlaubt('PUT', '/api/household/personen')).toBe(false);
+		expect(istErlaubt('DELETE', `/api/recipes/${id}/bewertung`)).toBe(false);
+		expect(istErlaubt('PUT', '/api/recipes/kaputt/bewertung')).toBe(false);
+	});
 	it('sperrt Löschen, Haushalt, Vorrat-Ändern und andere Importe', () => {
 		expect(istErlaubt('DELETE', `/api/recipes/${id}`)).toBe(false);
 		expect(istErlaubt('DELETE', `/api/cookbooks/${id}`)).toBe(false);

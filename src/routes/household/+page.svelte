@@ -6,6 +6,51 @@
 	let { data } = $props();
 
 	let regenerating = $state(false);
+
+	// „Wer isst mit?“ — Entwurf lokal, gespeichert wird mit einem Klick
+	let entwurf = $state<{ id?: string; name: string }[]>([]);
+	$effect.pre(() => {
+		entwurf = data.personen.map((p) => ({ ...p }));
+	});
+	let neuerName = $state('');
+	let speichertPersonen = $state(false);
+	const geaendert = $derived(
+		JSON.stringify(entwurf.map((p) => [p.id ?? null, p.name.trim()])) !==
+			JSON.stringify(data.personen.map((p) => [p.id, p.name]))
+	);
+
+	function personHinzufuegen(e: SubmitEvent) {
+		e.preventDefault();
+		const name = neuerName.trim();
+		if (!name || entwurf.length >= 20) return;
+		entwurf = [...entwurf, { name }];
+		neuerName = '';
+	}
+
+	function personEntfernen(i: number) {
+		const p = entwurf[i];
+		if (p.id && !confirm(`${p.name} entfernen? Die Bewertungen von ${p.name} werden dabei gelöscht.`)) return;
+		entwurf = entwurf.filter((_, j) => j !== i);
+	}
+
+	async function personenSpeichern() {
+		const personen = entwurf.map((p) => ({ ...(p.id ? { id: p.id } : {}), name: p.name.trim() })).filter((p) => p.name);
+		speichertPersonen = true;
+		try {
+			const res = await fetch('/api/household/personen', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ personen })
+			});
+			if (!res.ok) throw new Error();
+			await invalidateAll();
+			addToast('Gespeichert', 'success');
+		} catch {
+			addToast('Speichern hat nicht geklappt', 'error');
+		} finally {
+			speichertPersonen = false;
+		}
+	}
 	const inviteUrl = $derived(`${$page.url.origin}/household/join/${data.household.inviteCode}`);
 
 	async function copyLink() {
@@ -58,6 +103,59 @@
 			</li>
 		{/each}
 	</ul>
+</div>
+
+<div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-5 space-y-3 mb-5">
+	<h2 class="font-baloo font-bold text-lg text-stone-900 dark:text-stone-100">😋 Wer isst mit?</h2>
+	<p class="text-sm text-stone-500 dark:text-stone-400 font-nunito">
+		Für diese Personen hältst du bei jedem Rezept fest, ob es geschmeckt hat. Sie brauchen kein eigenes Konto.
+	</p>
+	{#if entwurf.length > 0}
+		<ul class="space-y-2">
+			{#each entwurf as person, i (person.id ?? `neu-${i}`)}
+				<li class="flex items-center gap-2">
+					<input
+						bind:value={person.name}
+						maxlength="40"
+						aria-label="Name"
+						class="flex-1 min-w-0 min-h-11 px-4 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 border border-orange-100 dark:border-stone-600 rounded-2xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500"
+					/>
+					<button
+						onclick={() => personEntfernen(i)}
+						aria-label="{person.name} entfernen"
+						class="w-11 h-11 shrink-0 rounded-2xl text-stone-400 hover:text-red-500 bg-stone-50 dark:bg-stone-700 hover:bg-red-50 dark:hover:bg-stone-600 transition-colors cursor-pointer"
+					>
+						✕
+					</button>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+	<form onsubmit={personHinzufuegen} class="flex gap-2">
+		<input
+			bind:value={neuerName}
+			maxlength="40"
+			placeholder="Name, z. B. Tristan"
+			aria-label="Neue Person"
+			class="flex-1 min-w-0 min-h-11 px-4 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500"
+		/>
+		<button
+			type="submit"
+			disabled={!neuerName.trim() || entwurf.length >= 20}
+			class="min-h-11 px-4 shrink-0 bg-amber-50 dark:bg-stone-700 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-stone-600 font-baloo font-bold rounded-2xl transition-all active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+		>
+			+ Dazu
+		</button>
+	</form>
+	{#if geaendert}
+		<button
+			onclick={personenSpeichern}
+			disabled={speichertPersonen}
+			class="w-full sm:w-auto min-h-11 bg-orange-500 hover:bg-orange-600 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+		>
+			{speichertPersonen ? 'Speichert …' : 'Speichern'}
+		</button>
+	{/if}
 </div>
 
 <div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-5 space-y-3">

@@ -4,6 +4,8 @@
 //
 //   node scripts/mira.mjs liste [suchwort]        Rezepte (Titel, id, Tags)
 //   node scripts/mira.mjs zeige <id>              ein Rezept vollständig
+//   node scripts/mira.mjs personen                Wer im Haushalt mitisst (id, name) für Bewertungen
+//   node scripts/mira.mjs bewerten <id> <datei.json>  {"favorite":true,"ratings":{"<personId>":"gut|geht|nicht"|null}}
 //   node scripts/mira.mjs neu <datei.json>        Rezept anlegen (Felder wie in der App)
 //   node scripts/mira.mjs import <url>            Rezept von einer Webseite lesen und anlegen
 //   node scripts/mira.mjs plan                    Wochenplan (Tag 0 = Montag)
@@ -55,10 +57,12 @@ switch (befehl) {
 		const s = arg?.toLowerCase();
 		aus = r
 			.filter((x) => !s || JSON.stringify([x.title, x.tags, x.ingredients?.map((i) => i.name)]).toLowerCase().includes(s))
-			.map((x) => ({ id: x.id, titel: x.title, tags: x.tags, portionen: x.servings, zeit: x.prepTime }));
+			.map((x) => ({ id: x.id, titel: x.title, tags: x.tags, portionen: x.servings, zeit: x.prepTime, favorit: Boolean(x.favorite), bewertungen: x.ratings ?? [] }));
 		break;
 	}
 	case 'zeige': aus = await api('GET', `/api/recipes/${arg}`); break;
+	case 'personen': aus = await api('GET', '/api/household/personen'); break;
+	case 'bewerten': aus = await api('PUT', `/api/recipes/${arg}/bewertung`, json(arg2)); break;
 	case 'neu': aus = await api('POST', '/api/recipes', json(arg)); break;
 	case 'import': {
 		const roh = await api('POST', '/api/import/url', { url: arg });
@@ -80,7 +84,7 @@ switch (befehl) {
 	case 'buch-neu': aus = await api('POST', '/api/cookbooks', json(arg)); break;
 	case 'buch-setzen': aus = await api('PUT', `/api/cookbooks/${arg}`, json(arg2)); break;
 	default:
-		console.error('Befehle: liste [wort] | zeige <id> | neu <datei> | import <url> | plan | plan-setzen <datei> | einkauf | vorrat | vorrat-setzen <datei> | shops | shop-neu <datei> | shop-setzen <id> <datei> | quellen [artikel] | quellen-setzen <datei> | buecher | buch <id> | buch-neu <datei> | buch-setzen <id> <datei>');
+		console.error('Befehle: liste [wort] | zeige <id> | personen | bewerten <id> <datei> | neu <datei> | import <url> | plan | plan-setzen <datei> | einkauf | vorrat | vorrat-setzen <datei> | shops | shop-neu <datei> | shop-setzen <id> <datei> | quellen [artikel] | quellen-setzen <datei> | buecher | buch <id> | buch-neu <datei> | buch-setzen <id> <datei>');
 		process.exit(2);
 }
 // Rezeptinhalte stammen oft von fremden Webseiten: gekürzt, ohne Steuerzeichen und als Daten gekennzeichnet ausgeben.
