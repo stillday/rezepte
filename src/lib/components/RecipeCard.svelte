@@ -1,6 +1,7 @@
 <script lang="ts">
 	import TagChip from './TagChip.svelte';
 	import NutritionBadge from './NutritionBadge.svelte';
+	import { URTEIL_INFO, type Person, type Urteil } from '$lib/bewertung';
 
 	interface Nutrition {
 		calories?: number;
@@ -17,9 +18,11 @@
 		nutrition?: Nutrition;
 		imageUrl?: string;
 		index?: number;
+		favorite?: boolean;
+		bewertungen?: { person: Person; urteil: Urteil }[];
 	}
 
-	const { id, title, description, prepTime, tags = [], nutrition, imageUrl, index = 0 }: Props = $props();
+	const { id, title, description, prepTime, tags = [], nutrition, imageUrl, index = 0, favorite = false, bewertungen = [] }: Props = $props();
 
 	const staggerClasses = ['recipe-stagger-1', 'recipe-stagger-2', 'recipe-stagger-3', 'recipe-stagger-4', 'recipe-stagger-5', 'recipe-stagger-6'];
 	const staggerClass = $derived(staggerClasses[index % 6]);
@@ -35,6 +38,11 @@
 		{:else}
 			<div class="w-full h-full flex items-center justify-center">
 				<span class="text-6xl opacity-30">🍽️</span>
+			</div>
+		{/if}
+		{#if favorite}
+			<div class="absolute top-2 left-2 bg-amber-400 text-white rounded-full px-2.5 py-1 text-xs font-bold font-nunito shadow-sm" title="Favorit">
+				⭐ Favorit
 			</div>
 		{/if}
 		{#if prepTime}
@@ -57,6 +65,26 @@
 					<TagChip {tag} />
 				{/each}
 			</div>
+		{/if}
+
+		{#if bewertungen.length > 0}
+			<ul class="flex flex-wrap gap-1.5 mb-3" aria-label="Wem es schmeckt">
+				{#each bewertungen as b (b.person.id)}
+					<li
+						class="inline-flex items-center gap-1 rounded-full pl-1 pr-2.5 py-0.5 text-xs font-semibold font-nunito
+						{b.urteil === 'gut'
+							? 'bg-green-50 text-green-800 dark:bg-green-900/40 dark:text-green-300'
+							: b.urteil === 'geht'
+								? 'bg-amber-50 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+								: 'bg-red-50 text-red-700 dark:bg-red-900/40 dark:text-red-300'}"
+						title="{b.person.name}: {URTEIL_INFO[b.urteil].label}"
+					>
+						<span class="text-base leading-none" aria-hidden="true">{URTEIL_INFO[b.urteil].emoji}</span>
+						{b.person.name}
+						<span class="sr-only">: {URTEIL_INFO[b.urteil].label}</span>
+					</li>
+				{/each}
+			</ul>
 		{/if}
 
 		{#if nutrition?.calories}

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { Person } from '$lib/bewertung';
+
 	interface Props {
 		search: string;
 		activeTags: string[];
@@ -6,9 +8,25 @@
 		onsearchchange: (v: string) => void;
 		ontagtoggle: (tag: string) => void;
 		oncalorieschange: (v: number | undefined) => void;
+		personen?: Person[];
+		nurFavoriten?: boolean;
+		nurOffen?: boolean;
+		schmecktFuer?: string[];
+		onfavoritentoggle?: () => void;
+		onoffentoggle?: () => void;
+		onschmecktoggle?: (personId: string) => void;
 	}
 
-	const { search, activeTags, maxCalories, onsearchchange, ontagtoggle, oncalorieschange }: Props = $props();
+	const {
+		search, activeTags, maxCalories, onsearchchange, ontagtoggle, oncalorieschange,
+		personen = [], nurFavoriten = false, nurOffen = false, schmecktFuer = [],
+		onfavoritentoggle, onoffentoggle, onschmecktoggle
+	}: Props = $props();
+
+	const chip = (aktiv: boolean) =>
+		aktiv
+			? 'bg-orange-500 text-white shadow-sm'
+			: 'bg-amber-50 dark:bg-stone-700 text-stone-600 dark:text-stone-300 hover:bg-orange-100 dark:hover:bg-stone-600 border border-orange-100 dark:border-stone-600';
 
 	const allTags = [
 		{ key: 'kids', label: '❤️ Kinder' },
@@ -52,6 +70,38 @@
 			</button>
 		{/each}
 	</div>
+
+	{#if onfavoritentoggle}
+		<div class="flex flex-wrap gap-2 items-center">
+			<button
+				onclick={onfavoritentoggle}
+				aria-pressed={nurFavoriten}
+				class="min-h-10 px-3 py-1.5 rounded-full text-sm font-semibold font-nunito transition-all duration-150 active:scale-95 cursor-pointer {chip(nurFavoriten)}"
+			>
+				⭐ Favoriten
+			</button>
+			{#if personen.length > 0}
+				<button
+					onclick={onoffentoggle}
+					aria-pressed={nurOffen}
+					class="min-h-10 px-3 py-1.5 rounded-full text-sm font-semibold font-nunito transition-all duration-150 active:scale-95 cursor-pointer {chip(nurOffen)}"
+				>
+					🆕 Noch nicht probiert
+				</button>
+				<span class="text-xs font-semibold text-stone-400 dark:text-stone-500 font-nunito uppercase tracking-wide ml-1">Schmeckt:</span>
+				{#each personen as p (p.id)}
+					<button
+						onclick={() => onschmecktoggle?.(p.id)}
+						aria-pressed={schmecktFuer.includes(p.id)}
+						aria-label="Nur Rezepte, die {p.name} schmecken"
+						class="min-h-10 px-3 py-1.5 rounded-full text-sm font-semibold font-nunito transition-all duration-150 active:scale-95 cursor-pointer {chip(schmecktFuer.includes(p.id))}"
+					>
+						😋 {p.name}
+					</button>
+				{/each}
+			{/if}
+		</div>
+	{/if}
 
 	<div class="flex flex-wrap gap-2 items-center">
 		<span class="text-xs font-semibold text-stone-400 dark:text-stone-500 font-nunito uppercase tracking-wide">Kalorien:</span>
