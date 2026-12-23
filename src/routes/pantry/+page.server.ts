@@ -3,6 +3,7 @@ import { connectMongoose } from '$lib/server/mongoose';
 import { Pantry } from '$lib/server/models/Pantry';
 import { resolveHouseholdId } from '$lib/server/household';
 import { artikelMitStandard, quellenFuerArtikel } from '$lib/server/vorrat';
+import { preiseFuerVorrat } from '$lib/server/preise';
 
 export const load: PageServerLoad = async (event) => {
 	const session = await event.locals.auth();
@@ -12,5 +13,6 @@ export const load: PageServerLoad = async (event) => {
 	const pantry = await Pantry.findOne({ householdId }).lean();
 	const items = (pantry?.items ?? []).map(artikelMitStandard);
 	const quellen = await quellenFuerArtikel(householdId, [...new Set(items.map((i: { key: string }) => i.key))] as string[]);
-	return { items, quellen: Object.fromEntries(quellen) };
+	const preise = await preiseFuerVorrat(householdId, items);
+	return { items, quellen: Object.fromEntries(quellen), preise };
 };

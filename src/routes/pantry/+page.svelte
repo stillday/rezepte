@@ -12,6 +12,7 @@
 		type Category,
 		type Level
 	} from '$lib/pantry';
+	import VorratsPreise from '$lib/components/VorratsPreise.svelte';
 	import { etikett, fachVon, FAECHER, glasFarbe, istAbgelaufen, setzeAbgelaufen } from '$lib/regal';
 
 	let { data } = $props();
@@ -406,6 +407,8 @@
 					<p class="text-stone-500 dark:text-stone-400">Preise sind Richtwerte vom angegebenen Datum.</p>
 				</div>
 			{/if}
+
+			<VorratsPreise preise={data.preise[item.key] ?? []} />
 
 			<div class="grid grid-cols-2 gap-2">
 				<button onclick={() => speichereNotiz(item, setzeAbgelaufen(item.note, !alt))} class="min-h-12 rounded-2xl border border-orange-200 dark:border-stone-600 font-baloo font-bold text-sm cursor-pointer active:scale-95">

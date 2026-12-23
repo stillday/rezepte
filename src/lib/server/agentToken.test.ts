@@ -52,6 +52,13 @@ describe('Mira-Zugang', () => {
 		expect(istErlaubt('DELETE', `/api/recipes/${id}/bewertung`)).toBe(false);
 		expect(istErlaubt('PUT', '/api/recipes/kaputt/bewertung')).toBe(false);
 	});
+	it('erlaubt Preise importieren und lesen, sonst nichts am Preisverlauf', () => {
+		expect(istErlaubt('GET', '/api/prices')).toBe(true);
+		expect(istErlaubt('POST', '/api/prices/import')).toBe(true);
+		expect(istErlaubt('DELETE', '/api/prices')).toBe(false);
+		expect(istErlaubt('DELETE', '/api/prices/kapern')).toBe(false);
+		expect(istErlaubt('POST', '/api/prices')).toBe(false);
+	});
 	it('sperrt Löschen, Haushalt, Vorrat-Ändern und andere Importe', () => {
 		expect(istErlaubt('DELETE', `/api/recipes/${id}`)).toBe(false);
 		expect(istErlaubt('DELETE', `/api/cookbooks/${id}`)).toBe(false);

@@ -41,6 +41,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
 		path.startsWith('/recipes') ||
 		path.startsWith('/pantry') ||
 		path.startsWith('/stores') ||
+		path.startsWith('/preise') ||
 		path.startsWith('/household') ||
 		path.startsWith('/planner') ||
 		path.startsWith('/kochbuecher') ||
@@ -55,7 +56,7 @@ const authGuard: Handle = async ({ event, resolve }) => {
 		throw redirect(303, '/');
 	}
 
-	if (path.startsWith('/api/import/') && session.user?.id) {
+	if ((path.startsWith('/api/import/') || path === '/api/prices/import') && session.user?.id) {
 		if (!checkRateLimit(`import:${session.user.id}`, 10, 60_000)) {
 			throw error(429, 'Zu viele Anfragen — bitte warte eine Minute');
 		}
