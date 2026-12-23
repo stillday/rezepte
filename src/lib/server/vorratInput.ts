@@ -3,12 +3,12 @@
  * Nur bekannte Felder, feste Höchstlängen, Preis als ganze Cent. Unbekannte Felder werden verworfen.
  */
 import { z } from 'zod';
-import { CATEGORIES, LEVELS, STORE_TYPES } from '$lib/pantry';
+import { CATEGORIES, LEVELS, STORE_TYPES, normalisiereName } from '$lib/pantry';
 
 // eslint-disable-next-line no-control-regex
 const STEUER = /[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g;
 
-const saubern = (v: unknown) => (typeof v === 'string' ? v.replace(STEUER, ' ').replace(/\s+/g, ' ').trim() : v);
+export const saubern = (v: unknown) => (typeof v === 'string' ? v.replace(STEUER, ' ').replace(/\s+/g, ' ').trim() : v);
 
 const kurz = (max: number) => z.preprocess(saubern, z.string().max(max));
 const pflicht = (max: number) => z.preprocess(saubern, z.string().min(1).max(max));
@@ -23,7 +23,9 @@ export const PantryItemIn = z.object({
 	category: z.enum(CATEGORIES).optional(),
 	level: z.enum(LEVELS).optional(),
 	checkedAt: datum.optional(),
-	note: kurz(200).optional()
+	note: kurz(200).optional(),
+	// Bon-Namen (oder Artikelschlüssel), deren Preise zu diesem Artikel gehören
+	priceKeys: z.array(pflicht(80).transform(normalisiereName)).max(10).optional()
 });
 export type PantryItemInput = z.infer<typeof PantryItemIn>;
 

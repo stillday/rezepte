@@ -44,11 +44,18 @@ export const PUT: RequestHandler = async (event) => {
 	const geprueftVorher = new Map<string, Date | undefined>(
 		(alt?.items ?? []).map((i: { name: string; checkedAt?: Date }) => [normalisiereName(i.name), i.checkedAt])
 	);
+	const preisKeysVorher = new Map<string, string[] | undefined>(
+		(alt?.items ?? []).map((i: { name: string; priceKeys?: string[] }) => [normalisiereName(i.name), i.priceKeys])
+	);
 	const nachKey = new Map<string, Record<string, unknown>>();
 	for (const i of eingabe.data.items) {
 		const key = normalisiereName(i.name);
 		if (!key) continue;
-		nachKey.set(key, { ...i, checkedAt: i.checkedAt ?? geprueftVorher.get(key) });
+		nachKey.set(key, {
+			...i,
+			checkedAt: i.checkedAt ?? geprueftVorher.get(key),
+			priceKeys: i.priceKeys ?? preisKeysVorher.get(key)
+		});
 	}
 	await Pantry.findOneAndUpdate({ householdId }, { $set: { items: [...nachKey.values()] } }, { upsert: true });
 	return json({ ok: true });

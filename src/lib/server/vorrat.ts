@@ -10,17 +10,19 @@ export interface GespeicherterArtikel {
 	level: string;
 	checkedAt?: Date | string | null;
 	note?: string;
+	priceKeys?: string[];
 }
 
 /** Ergänzt Altdaten um die Standardwerte, damit die Oberfläche immer vollständige Artikel bekommt. */
-export function artikelMitStandard(i: { name: string; category?: string; level?: string; checkedAt?: Date | string | null; note?: string }) {
+export function artikelMitStandard(i: { name: string; category?: string; level?: string; checkedAt?: Date | string | null; note?: string; priceKeys?: string[] }) {
 	return {
 		name: i.name,
 		key: normalisiereName(i.name),
 		category: i.category ?? 'basic',
 		level: levelVon(i),
 		checkedAt: i.checkedAt ? new Date(i.checkedAt).toISOString() : null,
-		note: i.note ?? ''
+		note: i.note ?? '',
+		priceKeys: [...(i.priceKeys ?? [])]
 	};
 }
 
@@ -47,7 +49,8 @@ export async function upsertVorrat(householdId: string, eingaben: PantryItemInpu
 				category: e.category ?? bestehend?.category ?? 'basic',
 				level: e.level ?? bestehend?.level ?? 'voll',
 				checkedAt: gepruefterStand ?? bestehend?.checkedAt ?? undefined,
-				note: e.note ?? bestehend?.note
+				note: e.note ?? bestehend?.note,
+				priceKeys: e.priceKeys ?? bestehend?.priceKeys
 			};
 			if (n === undefined) {
 				index.set(key, items.length);

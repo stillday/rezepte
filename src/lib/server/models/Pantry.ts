@@ -12,7 +12,9 @@ const PantryItemSchema = new mongoose.Schema({
 	},
 	level: { type: String, enum: [...LEVELS], default: 'voll' },
 	checkedAt: { type: Date },
-	note: { type: String }
+	note: { type: String },
+	// Artikelschlüssel aus dem Preisverlauf, die zu diesem Vorratsartikel gehören
+	priceKeys: { type: [String], default: undefined }
 }, { _id: false });
 
 const PantrySchema = new mongoose.Schema({

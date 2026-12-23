@@ -39,6 +39,9 @@ export const ERLAUBT: { methode: string; pfad: RegExp }[] = [
 	{ methode: 'POST', pfad: /^\/api\/sources$/ },
 	{ methode: 'PUT', pfad: new RegExp(`^/api/sources/${OBJECT_ID}$`) },
 	{ methode: 'POST', pfad: /^\/api\/import\/url$/ },
+	// Preisverlauf: Kassabons einspielen und die Übersicht lesen; löschen nicht
+	{ methode: 'GET', pfad: /^\/api\/prices$/ },
+	{ methode: 'POST', pfad: /^\/api\/prices\/import$/ },
 	// Kochbücher: lesen, anlegen, ändern (Inhaltsverzeichnis pflegen); löschen nicht
 	{ methode: 'GET', pfad: /^\/api\/cookbooks$/ },
 	{ methode: 'POST', pfad: /^\/api\/cookbooks$/ },

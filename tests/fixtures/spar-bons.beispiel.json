@@ -1,0 +1,123 @@
+{
+ "format": "spar-bons/1",
+ "store": "Beispielmarkt Testgasse 1",
+ "receipts": [
+  {
+   "id": "a1",
+   "date": "2025-01-07",
+   "time": "10:00",
+   "totalCents": 1,
+   "savingsCents": 0,
+   "depositCents": 0
+  },
+  {
+   "id": "b2",
+   "date": "2026-12-02",
+   "time": "10:00",
+   "totalCents": 1,
+   "savingsCents": 0,
+   "depositCents": 0
+  }
+ ],
+ "items": [
+  {
+   "receiptId": "a1",
+   "date": "2025-01-07",
+   "name": "TESTNUDELN 500G",
+   "unit": "stk",
+   "qty": 1,
+   "paidUnitCents": 99,
+   "shelfUnitCents": 129,
+   "totalCents": 99,
+   "promo": true
+  },
+  {
+   "receiptId": "a1",
+   "date": "2025-01-07",
+   "name": "TESTNUDELN 500G",
+   "unit": "stk",
+   "qty": 1,
+   "paidUnitCents": 99,
+   "shelfUnitCents": 129,
+   "totalCents": 99,
+   "promo": true
+  },
+  {
+   "receiptId": "a1",
+   "date": "2025-01-07",
+   "name": "PROBEKAESE",
+   "unit": "kg",
+   "qty": 0.25,
+   "paidUnitCents": 1290,
+   "shelfUnitCents": 1290,
+   "totalCents": 322,
+   "promo": false
+  },
+  {
+   "receiptId": "a1",
+   "date": "2025-01-07",
+   "name": "BEISPIELSAFT",
+   "unit": "stk",
+   "qty": 1,
+   "paidUnitCents": 150,
+   "shelfUnitCents": 150,
+   "totalCents": 150,
+   "promo": false
+  },
+  {
+   "receiptId": "a1",
+   "date": "2025-01-07",
+   "name": "LEERGUT TEST",
+   "unit": "stk",
+   "qty": 1,
+   "paidUnitCents": -150,
+   "shelfUnitCents": -150,
+   "totalCents": -150,
+   "promo": false
+  },
+  {
+   "receiptId": "a1",
+   "date": "2025-01-07",
+   "name": "GRATIS STICKER",
+   "unit": "stk",
+   "qty": 3,
+   "paidUnitCents": 0,
+   "shelfUnitCents": 0,
+   "totalCents": 0,
+   "promo": false
+  },
+  {
+   "receiptId": "b2",
+   "date": "2026-12-02",
+   "name": "TESTNUDELN 500G",
+   "unit": "stk",
+   "qty": 1,
+   "paidUnitCents": 149,
+   "shelfUnitCents": 149,
+   "totalCents": 149,
+   "promo": false
+  },
+  {
+   "receiptId": "b2",
+   "date": "2026-12-02",
+   "name": "PROBEKAESE",
+   "unit": "kg",
+   "qty": 0.3,
+   "paidUnitCents": 1190,
+   "shelfUnitCents": 1190,
+   "totalCents": 357,
+   "promo": false
+  },
+  {
+   "receiptId": "b2",
+   "date": "2026-12-02",
+   "name": "BEISPIELSAFT",
+   "unit": "stk",
+   "qty": 1,
+   "paidUnitCents": 900,
+   "shelfUnitCents": 900,
+   "totalCents": 900,
+   "promo": false
+  }
+ ]
+}
