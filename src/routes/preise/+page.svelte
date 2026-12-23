@@ -3,11 +3,13 @@
 	import { formatDatum, formatPreis } from '$lib/pantry';
 	import { formatProzent, monatKurz, sucheArtikel, type PreisArtikel, type Richtung } from '$lib/preise';
 	import Verlaufslinie from '$lib/components/Verlaufslinie.svelte';
+	import PreisDialog from '$lib/components/PreisDialog.svelte';
 
 	let { data } = $props();
 
 	const ERSTE = 20;
 	let suche = $state(untrack(() => data.suchwort));
+	let offen = $state<PreisArtikel | null>(null);
 	let ganz = $state<Partial<Record<string, boolean>>>({});
 
 	const summe = $derived(data.summe);
@@ -96,35 +98,25 @@
 				<ul class="{karte} overflow-hidden divide-y divide-orange-100 dark:divide-stone-700">
 					{#each ganz[g.id] ? g.artikel : g.artikel.slice(0, ERSTE) as a (a.itemKey)}
 						<li>
-							<details>
-								<summary class="list-none [&::-webkit-details-marker]:hidden grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_6rem_6rem] items-center gap-x-3 gap-y-1 px-4 py-3 cursor-pointer {ring}">
-									<span class="min-w-0">
-										<span class="block font-bold text-stone-900 dark:text-stone-100 wrap-anywhere">{a.itemName}</span>
-										<span class="block text-sm tabular-nums text-stone-600 dark:text-stone-300">
-											{#if a.aenderung !== null}
-												<span class="whitespace-nowrap">{formatPreis(a.erster.cent)} <span class="text-xs text-stone-500 dark:text-stone-400">{monatKurz(a.erster.monat)}</span></span>
-												<span aria-hidden="true">→</span><span class="sr-only">danach</span>
-											{/if}
-											<span class="whitespace-nowrap">{formatPreis(a.letzter.cent)} <span class="text-xs text-stone-500 dark:text-stone-400">{monatKurz(a.letzter.monat)}</span>{#if a.unit === 'kg'}<span class="ml-1 text-xs">je kg</span>{/if}</span>
-										</span>
+							<button type="button" onclick={() => (offen = a)} aria-haspopup="dialog" class="w-full text-left grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,1fr)_6rem_6rem] items-center gap-x-3 gap-y-1 px-4 py-3 cursor-pointer {ring}">
+								<span class="min-w-0">
+									<span class="block font-bold text-stone-900 dark:text-stone-100 wrap-anywhere">{a.itemName}</span>
+									<span class="block text-sm tabular-nums text-stone-600 dark:text-stone-300">
+										{#if a.aenderung !== null}
+											<span class="whitespace-nowrap">{formatPreis(a.erster.cent)} <span class="text-xs text-stone-500 dark:text-stone-400">{monatKurz(a.erster.monat)}</span></span>
+											<span aria-hidden="true">→</span><span class="sr-only">danach</span>
+										{/if}
+										<span class="whitespace-nowrap">{formatPreis(a.letzter.cent)} <span class="text-xs text-stone-500 dark:text-stone-400">{monatKurz(a.letzter.monat)}</span>{#if a.unit === 'kg'}<span class="ml-1 text-xs">je kg</span>{/if}</span>
 									</span>
-									<span class="hidden sm:block"><Verlaufslinie monate={a.monate} /></span>
-									<span class="justify-self-end text-right">
-										<span class="block font-baloo font-bold tabular-nums whitespace-nowrap {a.richtung === 'teurer' ? 'text-red-700 dark:text-red-300' : a.richtung === 'billiger' ? 'text-emerald-700 dark:text-emerald-300' : 'text-stone-600 dark:text-stone-300'}">
-											{a.aenderung === null ? '1 Monat' : formatProzent(a.aenderung)}
-										</span>
-										<span class="block sm:hidden"><Verlaufslinie monate={a.monate} breite={72} hoehe={24} /></span>
+								</span>
+								<span class="hidden sm:block"><Verlaufslinie monate={a.monate} /></span>
+								<span class="justify-self-end text-right">
+									<span class="block font-baloo font-bold tabular-nums whitespace-nowrap {a.richtung === 'teurer' ? 'text-red-700 dark:text-red-300' : a.richtung === 'billiger' ? 'text-emerald-700 dark:text-emerald-300' : 'text-stone-600 dark:text-stone-300'}">
+										{a.aenderung === null ? '1 Monat' : formatProzent(a.aenderung)}
 									</span>
-								</summary>
-								<div class="px-4 pb-3 text-sm text-stone-600 dark:text-stone-300">
-									<p>{a.kaeufe} {a.kaeufe === 1 ? 'Einkauf' : 'Einkäufe'}, zuletzt am {formatDatum(a.letzterKauf.datum)}</p>
-									<ul class="mt-1 flex flex-wrap gap-x-4 tabular-nums">
-										{#each a.monate as m (m.monat)}
-											<li class="whitespace-nowrap">{monatKurz(m.monat)}: {formatPreis(m.cent)}</li>
-										{/each}
-									</ul>
-								</div>
-							</details>
+									<span class="block sm:hidden"><Verlaufslinie monate={a.monate} breite={72} hoehe={24} /></span>
+								</span>
+							</button>
 						</li>
 					{/each}
 				</ul>
@@ -141,3 +133,7 @@
 		{/if}
 	{/if}
 </div>
+
+{#if offen}
+	<PreisDialog itemKey={offen.itemKey} name={offen.itemName} onclose={() => (offen = null)} />
+{/if}

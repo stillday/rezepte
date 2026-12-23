@@ -4,6 +4,7 @@ import { normalisiereName } from '$lib/pantry';
 import { preisArtikel, tagVon, type Beobachtung } from '$lib/preise';
 import { positionenZumSpeichern } from './preisImport';
 import type { BonImport } from './preisInput';
+import type { Kauf } from '$lib/preisChart';
 
 /** Höchstzahl gelesener Positionen; bei Überschreitung fallen die ältesten weg. */
 const LESE_GRENZE = 50_000;
@@ -50,9 +51,14 @@ export async function ladeBeobachtungen(householdId: string, keys?: string[]): P
 export async function artikelVerlauf(householdId: string, itemKey: string) {
 	const roh = await PriceObservation.find({ householdId, itemKey }).sort({ seenAt: 1, pos: 1 }).limit(5000).lean();
 	if (!roh.length) return null;
+	const artikel = preisArtikel(roh as unknown as Beobachtung[])[0];
+	const shops = await Store.find({ householdId }).select('name').lean();
+	const shopName = new Map(shops.map((s) => [String(s._id), s.name as string]));
 	return {
-		artikel: preisArtikel(roh as unknown as Beobachtung[])[0],
-		kaeufe: roh.map((p) => ({
+		artikel,
+		// Nur die Einheit, mit der auch die Übersicht rechnet
+		kaeufe: roh.filter((p) => p.unit === artikel.unit).map((p): Kauf => ({
+			shop: shopName.get(p.storeId as string) ?? '',
 			datum: tagVon(p.seenAt),
 			name: p.itemName as string,
 			unit: p.unit as string,

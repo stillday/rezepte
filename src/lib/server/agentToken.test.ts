@@ -55,6 +55,7 @@ describe('Mira-Zugang', () => {
 	it('erlaubt Preise importieren und lesen, sonst nichts am Preisverlauf', () => {
 		expect(istErlaubt('GET', '/api/prices')).toBe(true);
 		expect(istErlaubt('POST', '/api/prices/import')).toBe(true);
+		expect(istErlaubt('GET', '/api/prices/kapern')).toBe(false);
 		expect(istErlaubt('DELETE', '/api/prices')).toBe(false);
 		expect(istErlaubt('DELETE', '/api/prices/kapern')).toBe(false);
 		expect(istErlaubt('POST', '/api/prices')).toBe(false);
