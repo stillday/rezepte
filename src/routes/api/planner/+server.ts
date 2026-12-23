@@ -3,6 +3,7 @@ import type { RequestHandler } from './$types';
 import { connectMongoose } from '$lib/server/mongoose';
 import { WeekPlan } from '$lib/server/models/WeekPlan';
 import { resolveHouseholdId } from '$lib/server/household';
+import { PlanIn } from '$lib/server/planerInput';
 import { isValidObjectId } from 'mongoose';
 
 interface Slot {
@@ -38,8 +39,9 @@ export const PUT: RequestHandler = async (event) => {
 	const session = await event.locals.auth();
 	if (!session?.user?.id) throw error(401, 'Unauthorized');
 
-	const body = await event.request.json();
-	const slots = sanitizeSlots(body.slots);
+	const body = PlanIn.safeParse(await event.request.json().catch(() => null));
+	if (!body.success) throw error(400, 'Ungültiger Wochenplan');
+	const { slots } = body.data;
 
 	await connectMongoose();
 	const householdId = await resolveHouseholdId(session.user.id, session.user.name);
