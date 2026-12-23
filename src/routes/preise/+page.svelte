@@ -31,9 +31,22 @@
 		].filter((g) => g.artikel.length > 0)
 	);
 
+	// Die eine Aussage ganz oben: Korb-Index und der größte Preissprung nach oben (unabhängig von der Suche).
+	const aussage = $derived(
+		!korb
+			? 'Noch kein Vergleich möglich'
+			: korb.prozent === 0
+				? 'Dein Einkauf ist gleich teuer geblieben'
+				: `Dein Einkauf ist ${Math.abs(korb.prozent).toFixed(1).replace('.', ',')}\u00a0% ${korb.prozent > 0 ? 'teurer' : 'billiger'} geworden`
+	);
+	const sprung = $derived(
+		(data.artikel as PreisArtikel[]).filter((a) => a.richtung === 'teurer').sort((a, b) => b.aenderung! - a.aenderung!)[0]
+	);
+
 	const zeitraum = (z: { von: string; bis: string }) => (z.von === z.bis ? monatKurz(z.von) : `${monatKurz(z.von)} bis ${monatKurz(z.bis)}`);
 
 	const karte = 'bg-white dark:bg-stone-800 rounded-3xl shadow-md';
+	const ruhig = 'rounded-2xl border border-orange-100 dark:border-stone-700 px-3 py-2 min-w-0';
 	const ring = 'focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-orange-500';
 </script>
 
@@ -50,28 +63,37 @@
 	{#if data.artikel.length === 0}
 		<div class="{karte} p-5 text-center text-stone-500 dark:text-stone-400">Noch keine Kassabons eingespielt.</div>
 	{:else}
-		<dl class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-			<div class="{karte} p-4">
-				<dt class="text-sm text-stone-500 dark:text-stone-400">Einkäufe</dt>
-				<dd class="font-baloo font-extrabold text-2xl tabular-nums text-stone-900 dark:text-stone-100">{summe.einkaeufe}</dd>
-				<dd class="text-xs text-stone-500 dark:text-stone-400">{data.artikel.length} Artikel</dd>
+		<section aria-labelledby="aussage" class="rounded-3xl bg-orange-700 text-white shadow-md p-5">
+			<h2 id="aussage" class="font-baloo font-extrabold text-3xl sm:text-4xl leading-tight text-balance">{aussage}</h2>
+			{#if korb}
+				<p class="mt-2 text-sm">Korb aus {korb.artikel} Artikeln, {zeitraum(korb.letzt)} gegen {zeitraum(korb.erst)}</p>
+			{/if}
+			{#if sprung}
+				<button type="button" onclick={() => (offen = sprung)} aria-haspopup="dialog" class="mt-4 w-full min-h-14 flex items-center justify-between gap-3 text-left rounded-2xl bg-white text-stone-900 px-4 py-2 cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+					<span class="min-w-0">
+						<span class="block text-sm text-stone-600">Größter Sprung</span>
+						<span class="block font-bold wrap-anywhere">{sprung.itemName}</span>
+					</span>
+					<span class="shrink-0 font-baloo font-extrabold text-xl tabular-nums text-orange-700">{formatProzent(sprung.aenderung!)}</span>
+				</button>
+			{/if}
+		</section>
+
+		<dl class="grid grid-cols-3 gap-2">
+			<div class={ruhig}>
+				<dt class="text-xs text-stone-600 dark:text-stone-300">Einkäufe</dt>
+				<dd class="font-baloo font-bold text-lg tabular-nums text-stone-900 dark:text-stone-100">{summe.einkaeufe}</dd>
+				<dd class="text-xs tabular-nums text-stone-600 dark:text-stone-300">{data.artikel.length} Artikel</dd>
 			</div>
-			<div class="{karte} p-4">
-				<dt class="text-sm text-stone-500 dark:text-stone-400">Zeitraum</dt>
-				<dd class="font-baloo font-extrabold text-base min-[400px]:text-lg leading-8 whitespace-nowrap tabular-nums text-stone-900 dark:text-stone-100">{monatKurz(summe.von!.slice(0, 7))} – {monatKurz(summe.bis!.slice(0, 7))}</dd>
-				<dd class="text-xs tabular-nums text-stone-500 dark:text-stone-400">bis {formatDatum(summe.bis!)}</dd>
+			<div class={ruhig}>
+				<dt class="text-xs text-stone-600 dark:text-stone-300">Zeitraum seit</dt>
+				<dd class="font-baloo font-bold text-lg whitespace-nowrap tabular-nums text-stone-900 dark:text-stone-100">{monatKurz(summe.von!.slice(0, 7))}</dd>
+				<dd class="text-xs tabular-nums text-stone-600 dark:text-stone-300">bis {formatDatum(summe.bis!)}</dd>
 			</div>
-			<div class="{karte} p-4">
-				<dt class="text-sm text-stone-500 dark:text-stone-400">Korb-Index</dt>
-				<dd class="font-baloo font-extrabold text-2xl tabular-nums text-stone-900 dark:text-stone-100">{korb ? formatProzent(korb.prozent) : '–'}</dd>
-				<dd class="text-xs text-stone-500 dark:text-stone-400">
-					{#if korb}{korb.artikel} Artikel, {zeitraum(korb.letzt)} gegen {zeitraum(korb.erst)}{:else}noch nicht vergleichbar{/if}
-				</dd>
-			</div>
-			<div class="{karte} p-4">
-				<dt class="text-sm text-stone-500 dark:text-stone-400">Teurer / billiger</dt>
-				<dd class="font-baloo font-extrabold text-2xl tabular-nums text-stone-900 dark:text-stone-100">{summe.teurer} / {summe.billiger}</dd>
-				<dd class="text-xs text-stone-500 dark:text-stone-400">Artikel mit mindestens 2 Monaten</dd>
+			<div class={ruhig}>
+				<dt class="text-xs text-stone-600 dark:text-stone-300">Teurer / billiger</dt>
+				<dd class="font-baloo font-bold text-lg whitespace-nowrap tabular-nums text-stone-900 dark:text-stone-100">{summe.teurer} / {summe.billiger}</dd>
+				<dd class="text-xs text-stone-600 dark:text-stone-300">Artikel</dd>
 			</div>
 		</dl>
 
