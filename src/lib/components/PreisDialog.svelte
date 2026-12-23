@@ -73,7 +73,11 @@
 			</dl>
 
 			{#if a.unsicher}
-				<p class="text-sm rounded-2xl border border-amber-500 px-3 py-2">Wohl andere Packung: Der Preissprung ist so groß, dass die Änderung nicht mitgezählt wird.</p>
+				<p class="text-sm rounded-2xl border border-amber-500 px-3 py-2">
+					{a.ohneGewicht
+						? 'Preise schwanken stark – vermutlich nach Gewicht verkauft, Gewicht steht nicht auf dem Bon'
+						: 'Wohl andere Packung: Der Preissprung ist so groß, dass die Änderung nicht mitgezählt wird.'}
+				</p>
 			{/if}
 
 			<div class="flex flex-wrap items-center justify-between gap-2">

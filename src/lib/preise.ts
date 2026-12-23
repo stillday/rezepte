@@ -8,6 +8,8 @@ export const FAKTOR_MIN = 0.55;
 export const FAKTOR_MAX = 1.8;
 /** Bis zu dieser Änderung (in Prozent) gilt ein Preis als gleich. */
 export const GLEICH_PROZENT = 0.5;
+/** Liegen Stückpreise in einem Monat weiter auseinander, ist es vermutlich gewogene Ware ohne Gewicht. */
+export const FAKTOR_MONAT = 1.5;
 
 export interface Beobachtung {
 	itemKey: string;
@@ -35,6 +37,8 @@ export interface PreisArtikel {
 	/** Änderung in Prozent; null, solange es nur einen Monat gibt. */
 	aenderung: number | null;
 	unsicher: boolean;
+	/** Stückpreise schwanken im selben Monat stark: nicht vergleichbar (auch `unsicher`). */
+	ohneGewicht: boolean;
 	richtung: Richtung;
 	kaeufe: number;
 	letzterKauf: { datum: string; cent: number };
@@ -66,6 +70,19 @@ export function monatAus(zahl: number): string {
 export function istUnsicher(erst: number, letzt: number): boolean {
 	const faktor = letzt / erst;
 	return faktor < FAKTOR_MIN || faktor > FAKTOR_MAX;
+}
+
+function ohneGewicht(liste: Beobachtung[]): boolean {
+	const jeMonat = new Map<string, { min: number; max: number }>();
+	return liste.some((b) => {
+		if (b.unit !== 'stk') return false;
+		const monat = tagVon(b.seenAt).slice(0, 7);
+		const m = jeMonat.get(monat) ?? { min: b.shelfUnitCents, max: b.shelfUnitCents };
+		m.min = Math.min(m.min, b.shelfUnitCents);
+		m.max = Math.max(m.max, b.shelfUnitCents);
+		jeMonat.set(monat, m);
+		return m.max / m.min > FAKTOR_MONAT;
+	});
 }
 
 function nachArtikel(beobachtungen: Beobachtung[]): Map<string, Beobachtung[]> {
@@ -100,9 +117,10 @@ export function preisArtikel(beobachtungen: Beobachtung[]): PreisArtikel[] {
 		const letzter = monate[monate.length - 1];
 		const vergleichbar = monate.length > 1;
 		const aenderung = vergleichbar ? Math.round((letzter.cent / erster.cent - 1) * 1000) / 10 : null;
-		const unsicher = vergleichbar && istUnsicher(erster.cent, letzter.cent);
+		const schwankt = ohneGewicht(liste);
+		const unsicher = schwankt || (vergleichbar && istUnsicher(erster.cent, letzter.cent));
 		const richtung: Richtung =
-			aenderung === null ? 'offen' : unsicher ? 'unsicher' : aenderung > GLEICH_PROZENT ? 'teurer' : aenderung < -GLEICH_PROZENT ? 'billiger' : 'gleich';
+			unsicher ? 'unsicher' : aenderung === null ? 'offen' : aenderung > GLEICH_PROZENT ? 'teurer' : aenderung < -GLEICH_PROZENT ? 'billiger' : 'gleich';
 		const neu = liste[liste.length - 1];
 		aus.push({
 			itemKey,
@@ -113,6 +131,7 @@ export function preisArtikel(beobachtungen: Beobachtung[]): PreisArtikel[] {
 			letzter,
 			aenderung,
 			unsicher,
+			ohneGewicht: schwankt,
 			richtung,
 			kaeufe: new Set(liste.map((b) => b.receiptId)).size,
 			letzterKauf: { datum: tagVon(neu.seenAt), cent: neu.shelfUnitCents }
@@ -145,7 +164,7 @@ export function korbIndex(beobachtungen: Beobachtung[]): KorbIndex | null {
 	for (const liste of gruppen.values()) {
 		const erst = liste.filter((b) => zahl(b) <= erstBis).map((b) => b.shelfUnitCents);
 		const letzt = liste.filter((b) => zahl(b) >= letztVon).map((b) => b.shelfUnitCents);
-		if (!erst.length || !letzt.length) continue;
+		if (!erst.length || !letzt.length || ohneGewicht(liste)) continue;
 		const a = median(erst);
 		const z = median(letzt);
 		if (!istUnsicher(a, z)) verhaeltnisse.push(z / a);

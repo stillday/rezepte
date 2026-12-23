@@ -17,7 +17,7 @@ describe('Preisverlauf', () => {
 	});
 
 	it('rechnet je Monat den Median und die Änderung vom ersten zum letzten Monat', () => {
-		const [a] = preisArtikel([b('x', '2025-03-01', 240), b('x', '2025-01-02', 100), b('x', '2025-01-09', 300), b('x', '2025-01-20', 200)]);
+		const [a] = preisArtikel([b('x', '2025-03-01', 240), b('x', '2025-01-02', 180), b('x', '2025-01-09', 220), b('x', '2025-01-20', 200)]);
 		expect(a.monate).toEqual([
 			{ monat: '2025-01', cent: 200 },
 			{ monat: '2025-03', cent: 240 }
@@ -38,6 +38,16 @@ describe('Preisverlauf', () => {
 		expect(a(55).unsicher).toBe(false);
 		expect(a(181)).toMatchObject({ unsicher: true, richtung: 'unsicher' });
 		expect(a(54).unsicher).toBe(true);
+	});
+
+	it('nimmt Stückpreise, die im selben Monat stark schwanken, aus Vergleich und Korb-Index', () => {
+		const daten = [b('banane', '2025-01-02', 100), b('banane', '2025-01-20', 151), b('banane', '2025-06-01', 200), b('a', '2025-01-01', 100), b('a', '2025-06-01', 110)];
+		expect(preisArtikel(daten)[1]).toMatchObject({ itemKey: 'banane', ohneGewicht: true, unsicher: true, richtung: 'unsicher' });
+		expect(korbIndex(daten)).toMatchObject({ prozent: 10, artikel: 1 });
+		expect(zusammenfassung(daten).teurer).toBe(1);
+		// genau Faktor 1,5 und Kilopreise gelten weiter als vergleichbar
+		expect(preisArtikel([b('x', '2025-01-02', 100), b('x', '2025-01-20', 150)])[0].ohneGewicht).toBe(false);
+		expect(preisArtikel([b('x', '2025-01-02', 100, 'r', 'kg'), b('x', '2025-01-20', 300, 's', 'kg')])[0].ohneGewicht).toBe(false);
 	});
 
 	it('mischt Stück- und Kilopreise nicht und übergeht Preise ab null', () => {

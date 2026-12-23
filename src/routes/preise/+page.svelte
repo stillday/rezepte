@@ -25,7 +25,7 @@
 		[
 			{ id: 'teurer', titel: 'Teurer geworden', artikel: liste(['teurer'], (a, b) => b.aenderung! - a.aenderung!) },
 			{ id: 'billiger', titel: 'Billiger geworden', artikel: liste(['billiger'], (a, b) => a.aenderung! - b.aenderung!) },
-			{ id: 'unsicher', titel: 'Wohl andere Packung', artikel: liste(['unsicher'], nachName) },
+			{ id: 'unsicher', titel: 'Wohl andere Packung oder ohne Gewicht', artikel: liste(['unsicher'], nachName) },
 			// Ohne Änderung oder erst ein Monat: nur beim Suchen, damit man jeden Artikel findet
 			{ id: 'rest', titel: 'Gleich oder erst ein Monat', artikel: suche.trim() ? liste(['gleich', 'offen'], nachName) : [] }
 		].filter((g) => g.artikel.length > 0)
