@@ -7,3 +7,6 @@ const Slot = z.object({
 
 /** Eingabe für PUT /api/planner. Der Plan wird als Ganzes ersetzt, darum wird Ungültiges abgelehnt statt still gestrichen. */
 export const PlanIn = z.object({ slots: z.array(Slot).max(50) });
+
+/** Eingabe für POST /api/planner/erledigt: ein Gericht für diese Woche ab- oder wieder anhaken. */
+export const ErledigtIn = Slot.extend({ erledigt: z.boolean() });

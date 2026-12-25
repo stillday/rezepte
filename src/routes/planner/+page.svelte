@@ -7,7 +7,7 @@
 	let { data } = $props();
 
 	let nextUid = 0;
-	let slots = $state<PlanSlot[]>(untrack(() => data.slots.map((s) => ({ uid: nextUid++, day: s.day, recipeId: s.recipeId }))));
+	let slots = $state<PlanSlot[]>(untrack(() => data.slots.map((s) => ({ uid: nextUid++, day: s.day, recipeId: s.recipeId, erledigt: s.erledigt }))));
 	let picking = $state<number | null>(null);
 	let saving = $state(false);
 	let creatingList = $state(false);
@@ -54,6 +54,32 @@
 		});
 		queue = job;
 		return job;
+	}
+
+	function hakeAb(uid: number) {
+		const slot = slots.find((s) => s.uid === uid);
+		if (!slot) return;
+		const erledigt = !slot.erledigt;
+		const title = titleFor(slot.recipeId);
+		slots = slots.map((s) => (s.uid === uid ? { ...s, erledigt } : s));
+		// Erst den Plan sichern: das Gericht kann gerade neu oder verschoben und noch nicht gespeichert sein.
+		void persist();
+		queue = queue.then(async () => {
+			const jetzt = slots.find((s) => s.uid === uid);
+			if (!jetzt || jetzt.erledigt !== erledigt) return;
+			try {
+				const res = await fetch('/api/planner/erledigt', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ day: jetzt.day, recipeId: jetzt.recipeId, erledigt })
+				});
+				if (!res.ok) throw new Error();
+				announcement = `„${title}“ ${erledigt ? 'abgehakt' : 'wieder offen'}.`;
+			} catch {
+				slots = slots.map((s) => (s.uid === uid ? { ...s, erledigt: !erledigt } : s));
+				addToast('Abhaken fehlgeschlagen', 'error');
+			}
+		});
 	}
 
 	async function savePlan() {
@@ -311,7 +337,7 @@
 	<div class="flex items-center justify-between flex-wrap gap-3">
 		<div>
 			<h1 class="font-baloo font-extrabold text-3xl text-stone-900 dark:text-stone-100">📅 Wochenplaner</h1>
-			<p class="text-stone-400 dark:text-stone-500 font-nunito text-sm">Wiederkehrender Plan — kein festes Datum</p>
+			<p class="text-stone-400 dark:text-stone-500 font-nunito text-sm">Wiederkehrender Plan. Häkchen gelten für diese Woche, am Montag ist alles wieder offen.</p>
 		</div>
 		<div class="flex gap-2">
 			<button
@@ -367,13 +393,22 @@
 						<div class="flex flex-wrap items-center justify-end pr-1">
 							<button
 								type="button"
+								data-knopf
+								role="checkbox"
+								aria-checked={slot.erledigt ?? false}
+								aria-label="„{title}“ gekocht"
+								onclick={() => hakeAb(slot.uid)}
+								class="w-11 h-11 shrink-0 grid place-items-center rounded-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400"
+							><span aria-hidden="true" class="w-6 h-6 grid place-items-center rounded-lg border-2 text-sm font-bold {slot.erledigt ? 'bg-green-700 border-green-700 text-white' : 'border-stone-500 dark:border-stone-400 text-transparent'}">✓</span></button>
+							<button
+								type="button"
 								data-griff
 								aria-describedby="planer-hilfe"
 								onkeydown={(e) => griffKeydown(e, slot)}
 								onkeyup={(e) => e.key === ' ' && e.preventDefault()}
 								onclick={(e) => griffClick(e, slot.uid)}
 								onblur={() => cancelHeld(slot.uid)}
-								class="grow basis-32 min-w-0 self-stretch text-left hyphens-auto [overflow-wrap:anywhere] pl-3 pr-1 py-2 text-sm font-nunito text-stone-700 dark:text-stone-300 rounded-xl cursor-grab focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400"
+								class="grow basis-32 min-w-0 self-stretch text-left hyphens-auto [overflow-wrap:anywhere] pl-3 pr-1 py-2 text-sm font-nunito {slot.erledigt ? 'line-through text-stone-500 dark:text-stone-400' : 'text-stone-700 dark:text-stone-300'} rounded-xl cursor-grab focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400"
 							>{title}{#if teile.length}<span class="block mt-1 text-xs text-stone-500 dark:text-stone-400"><span aria-hidden="true">🔗</span> dazu: {teile.join(', ')}</span>{/if}</button>
 							<div class="flex shrink-0 gap-0.5">
 								<button

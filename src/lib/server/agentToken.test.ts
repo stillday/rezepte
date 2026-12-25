@@ -28,6 +28,7 @@ describe('Mira-Zugang', () => {
 		expect(istErlaubt('POST', '/api/recipes')).toBe(true);
 		expect(istErlaubt('PUT', `/api/recipes/${id}`)).toBe(true);
 		expect(istErlaubt('GET', '/api/planner')).toBe(true);
+		expect(istErlaubt('POST', '/api/planner/erledigt')).toBe(true);
 		expect(istErlaubt('POST', '/api/import/url')).toBe(true);
 		expect(istErlaubt('GET', '/api/cookbooks')).toBe(true);
 		expect(istErlaubt('POST', '/api/cookbooks')).toBe(true);
