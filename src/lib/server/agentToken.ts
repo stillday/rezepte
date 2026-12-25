@@ -26,6 +26,7 @@ export const ERLAUBT: { methode: string; pfad: RegExp }[] = [
 	{ methode: 'GET', pfad: /^\/api\/household\/personen$/ },
 	{ methode: 'GET', pfad: /^\/api\/planner$/ },
 	{ methode: 'PUT', pfad: /^\/api\/planner$/ },
+	{ methode: 'POST', pfad: /^\/api\/planner\/erledigt$/ },
 	{ methode: 'POST', pfad: /^\/api\/planner\/shopping-list$/ },
 	{ methode: 'POST', pfad: /^\/api\/bring$/ },
 	// Vorrat: lesen und Artikel anlegen/ändern (Füllstand); nicht ersetzen (PUT) und nicht löschen

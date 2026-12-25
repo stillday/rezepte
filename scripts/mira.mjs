@@ -12,6 +12,7 @@
 //   node scripts/mira.mjs import <url>            Rezept von einer Webseite lesen und anlegen
 //   node scripts/mira.mjs plan                    Wochenplan (Tag 0 = Montag)
 //   node scripts/mira.mjs plan-setzen <datei.json> Wochenplan ersetzen: {"slots":[{"day":0,"recipeId":"…"}]}
+//   node scripts/mira.mjs erledigt <tag> <rezept-id> [nein]  Gericht für diese Woche abhaken (Tag 0 = Montag), „nein“ macht es wieder offen
 //   node scripts/mira.mjs einkauf                 Zutaten des Wochenplans an Bring! (Vorrat wird abgezogen)
 //   node scripts/mira.mjs vorrat                  Vorrat lesen (mit Füllstand level voll|halb|wenig|leer, checkedAt, note)
 //   node scripts/mira.mjs vorrat-setzen <datei.json>  Artikel anlegen/ändern: {"name":"Zimt","level":"wenig","category":"spice","note":""} oder {"items":[…]}; level setzt auch „geprüft jetzt“
@@ -76,6 +77,7 @@ switch (befehl) {
 	}
 	case 'plan': aus = await api('GET', '/api/planner'); break;
 	case 'plan-setzen': aus = await api('PUT', '/api/planner', json(arg)); break;
+	case 'erledigt': aus = await api('POST', '/api/planner/erledigt', { day: Number(arg), recipeId: arg2, erledigt: process.argv[5] !== 'nein' }); break;
 	case 'einkauf': aus = await api('POST', '/api/planner/shopping-list'); break;
 	case 'vorrat': aus = await api('GET', '/api/pantry'); break;
 	case 'vorrat-setzen': aus = await api('POST', '/api/pantry', json(arg)); break;

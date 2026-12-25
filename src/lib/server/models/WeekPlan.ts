@@ -5,7 +5,9 @@ import mongoose from 'mongoose';
 const SlotSchema = new mongoose.Schema(
 	{
 		day: { type: Number, required: true, min: 0, max: 6 },
-		recipeId: { type: String, required: true }
+		recipeId: { type: String, required: true },
+		// Montag der Woche, in der das Gericht abgehakt wurde. Gilt nur für diese Woche, danach ist es wieder offen.
+		doneWeek: { type: String }
 	},
 	{ _id: false }
 );
