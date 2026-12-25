@@ -20,6 +20,10 @@
 		return data.recipes.find((r) => r.id === recipeId)?.title ?? '(gelöschtes Rezept)';
 	}
 
+	function teileFor(recipeId: string): string[] {
+		return data.recipes.find((r) => r.id === recipeId)?.teile ?? [];
+	}
+
 	function addSlot(day: number, recipeId: string) {
 		if (!recipeId) return;
 		slots = [...slots, { uid: nextUid++, day, recipeId }];
@@ -353,6 +357,7 @@
 				<h2 class="font-baloo font-bold text-stone-900 dark:text-stone-100">{dayLabel}</h2>
 				{#each slots.filter((s) => s.day === day) as slot (slot.uid)}
 					{@const title = titleFor(slot.recipeId)}
+					{@const teile = teileFor(slot.recipeId)}
 					<div
 						data-uid={slot.uid}
 						use:draggable={slot.uid}
@@ -369,7 +374,7 @@
 								onclick={(e) => griffClick(e, slot.uid)}
 								onblur={() => cancelHeld(slot.uid)}
 								class="grow basis-32 min-w-0 self-stretch text-left hyphens-auto [overflow-wrap:anywhere] pl-3 pr-1 py-2 text-sm font-nunito text-stone-700 dark:text-stone-300 rounded-xl cursor-grab focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400"
-							>{title}</button>
+							>{title}{#if teile.length}<span class="block mt-1 text-xs text-stone-500 dark:text-stone-400"><span aria-hidden="true">🔗</span> dazu: {teile.join(', ')}</span>{/if}</button>
 							<div class="flex shrink-0 gap-0.5">
 								<button
 									type="button"

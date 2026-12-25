@@ -1,9 +1,17 @@
 import mongoose from 'mongoose';
 
+// Zutat, die selbst ein Rezept ist, siehe $lib/verknuepfung
+const LinkSchema = new mongoose.Schema({
+	recipeId: { type: String },
+	servings: { type: Number },
+	page: { type: Number }
+}, { _id: false });
+
 const IngredientSchema = new mongoose.Schema({
 	name: { type: String, required: true },
 	amount: { type: String },
-	unit: { type: String }
+	unit: { type: String },
+	link: { type: LinkSchema, default: undefined }
 }, { _id: false });
 
 const NutritionSchema = new mongoose.Schema({

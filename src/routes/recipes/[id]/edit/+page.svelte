@@ -3,6 +3,7 @@
 	import { addToast } from '$lib/stores/toast.svelte';
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
+	import type { Zutat } from '$lib/verknuepfung';
 	let { data } = $props();
 	const recipeId = $derived(data.recipe.id);
 	const r = untrack(() => data.recipe);
@@ -12,8 +13,8 @@
 	let servings = $state(r.servings ?? 4);
 	let prepTime = $state<number | ''>(r.prepTime ?? '');
 	let tags = $state<string[]>([...(r.tags ?? [])]);
-	let ingredients = $state<{ name: string; amount: string; unit: string }[]>(
-		r.ingredients?.length ? [...r.ingredients] : [{ name: '', amount: '', unit: '' }]
+	let ingredients = $state<Zutat[]>(
+		r.ingredients?.length ? r.ingredients.map((i: Zutat) => ({ ...i, link: i.link ? { ...i.link } : undefined })) : [{ name: '', amount: '', unit: '' }]
 	);
 	let steps = $state<string[]>(r.steps?.length ? [...r.steps] : ['']);
 	let calories = $state<number | ''>(r.nutrition?.calories ?? '');
@@ -41,7 +42,18 @@
 		ingredients = [...ingredients, { name: '', amount: '', unit: '' }];
 	}
 	function removeIngredient(i: number) {
+		linkOffen = null;
 		ingredients = ingredients.filter((_: unknown, idx: number) => idx !== i);
+	}
+	// Zutat, die selbst ein Rezept ist (Sauce, Teig …)
+	let linkOffen = $state<number | null>(null);
+	function setzeRezept(ing: Zutat, id: string) {
+		const ziel = data.rezepte.find((x) => x.id === id);
+		ing.link = ziel ? { recipeId: id, servings: ziel.servings } : ing.link?.page ? { page: ing.link.page } : undefined;
+		if (ziel && !ing.name.trim()) ing.name = ziel.title;
+	}
+	function setzeSeite(ing: Zutat, wert: number) {
+		ing.link = wert > 0 ? { page: wert } : undefined;
 	}
 	function addStep() {
 		steps = [...steps, ''];
@@ -176,9 +188,43 @@
 			<div class="flex gap-2 items-center">
 				<input bind:value={ing.amount} type="text" placeholder="200" class="w-20 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
 				<input bind:value={ing.unit} type="text" placeholder="g" class="w-16 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
-				<input bind:value={ing.name} type="text" placeholder="Mehl" class="flex-1 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
-				<button onclick={() => removeIngredient(i)} class="text-red-300 hover:text-red-500 transition-colors cursor-pointer text-lg">×</button>
+				<input bind:value={ing.name} type="text" placeholder="Mehl" class="flex-1 min-w-0 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
+				<button
+					type="button"
+					onclick={() => (linkOffen = linkOffen === i ? null : i)}
+					aria-expanded={linkOffen === i}
+					aria-label="{ing.name || 'Zutat'}: {ing.link ? 'Verknüpfung ändern' : 'mit Rezept verknüpfen'}"
+					title="Mit Rezept verknüpfen"
+					class="shrink-0 w-9 h-9 rounded-xl cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400 {ing.link ? 'bg-orange-200 dark:bg-orange-900/60' : 'opacity-50 hover:opacity-100 hover:bg-orange-100 dark:hover:bg-stone-700'}"
+				>🔗</button>
+				<button onclick={() => removeIngredient(i)} class="text-red-300 hover:text-red-500 transition-colors cursor-pointer text-lg" aria-label="{ing.name || 'Zutat'} entfernen">×</button>
 			</div>
+			{#if linkOffen === i}
+				<div class="grid grid-cols-[1fr_6rem] gap-3 bg-orange-50 dark:bg-stone-700/50 rounded-2xl p-3 font-nunito">
+					<div class="min-w-0">
+						<label for="link-rezept-{i}" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">🔗 Ist ein eigenes Rezept</label>
+						<select id="link-rezept-{i}" value={ing.link?.recipeId ?? ''} onchange={(e) => setzeRezept(ing, e.currentTarget.value)} class="w-full px-3 py-2 bg-white dark:bg-stone-700 dark:text-stone-100 border border-orange-200 dark:border-stone-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500">
+							<option value="">— nicht verknüpft —</option>
+							{#each data.rezepte as x (x.id)}<option value={x.id}>{x.title}</option>{/each}
+						</select>
+					</div>
+					{#if ing.link?.recipeId}
+						<div>
+							<label for="link-portionen-{i}" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">Portionen</label>
+							<input id="link-portionen-{i}" type="number" min="0.1" step="any" bind:value={ing.link.servings} class="w-full px-3 py-2 bg-white dark:bg-stone-700 dark:text-stone-100 border border-orange-200 dark:border-stone-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
+						</div>
+						<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400">
+							So viele Portionen davon braucht dieses Rezept. Das ganze Rezept ergibt {data.rezepte.find((x) => x.id === ing.link?.recipeId)?.servings ?? '?'}.
+						</p>
+					{:else}
+						<div>
+							<label for="link-seite-{i}" class="block text-xs font-semibold text-stone-600 dark:text-stone-300 mb-1">Fehlt, Seite</label>
+							<input id="link-seite-{i}" type="number" min="1" value={ing.link?.page ?? ''} oninput={(e) => setzeSeite(ing, Number(e.currentTarget.value))} class="w-full px-3 py-2 bg-white dark:bg-stone-700 dark:text-stone-100 border border-orange-200 dark:border-stone-600 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
+						</div>
+						<p class="col-span-2 text-xs text-stone-500 dark:text-stone-400">Noch nicht in der App? Trag die Buchseite ein, dann erscheint es als fehlend.</p>
+					{/if}
+				</div>
+			{/if}
 		{/each}
 		<button onclick={addIngredient} class="text-sm text-orange-500 hover:text-orange-600 dark:text-orange-400 dark:hover:text-orange-300 font-semibold font-nunito cursor-pointer transition-colors">
 			+ Zutat hinzufügen

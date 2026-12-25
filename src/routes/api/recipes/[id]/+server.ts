@@ -4,6 +4,7 @@ import { connectMongoose } from '$lib/server/mongoose';
 import { Recipe } from '$lib/server/models/Recipe';
 import { resolveHouseholdId } from '$lib/server/household';
 import { seite } from '$lib/server/cookbookInput';
+import { pruefeZutaten } from '$lib/verknuepfung';
 import mongoose, { isValidObjectId } from 'mongoose';
 
 const ALLOWED_FIELDS = ['title', 'description', 'servings', 'prepTime', 'ingredients', 'steps', 'tags', 'nutrition', 'sourceUrl', 'imageUrl', 'cookbookId', 'cookbookPage'] as const;
@@ -18,7 +19,7 @@ function sanitizeHttpUrl(url: unknown): string | undefined {
 	}
 }
 
-function pickAllowed(body: Record<string, unknown>) {
+function pickAllowed(body: Record<string, unknown>, eigeneId: string) {
 	const clean = Object.fromEntries(
 		Object.entries(body).filter(([k]) => (ALLOWED_FIELDS as readonly string[]).includes(k))
 	);
@@ -27,6 +28,7 @@ function pickAllowed(body: Record<string, unknown>) {
 	// Buchverweis: gültige ID und ganze Seitenzahl, sonst entfernt (ob das Buch zum Haushalt gehört, prüft die Anzeige)
 	if ('cookbookId' in clean) clean.cookbookId = typeof clean.cookbookId === 'string' && /^[0-9a-f]{24}$/i.test(clean.cookbookId) ? clean.cookbookId : undefined;
 	if ('cookbookPage' in clean) clean.cookbookPage = seite(clean.cookbookPage);
+	if ('ingredients' in clean) clean.ingredients = pruefeZutaten(clean.ingredients, eigeneId);
 	return clean;
 }
 
@@ -57,7 +59,7 @@ export const PUT: RequestHandler = async (event) => {
 
 	try {
 		const householdId = await resolveHouseholdId(session.user.id, session.user.name);
-		const felder = pickAllowed(body);
+		const felder = pickAllowed(body, event.params.id);
 		// Buchverweis bewusst leeren (null/ungültig) statt stillschweigend zu behalten
 		const weg = (['cookbookId', 'cookbookPage'] as const).filter((k) => k in felder && felder[k] === undefined);
 		for (const k of weg) delete felder[k];

@@ -20,9 +20,13 @@ export const load: PageServerLoad = async (event) => {
 
 	if (!recipe) throw error(404, 'Rezept nicht gefunden');
 
-	const buecher = await Cookbook.find({ householdId }).select('title').sort({ title: 1 }).lean();
+	const [buecher, rezepte] = await Promise.all([
+		Cookbook.find({ householdId }).select('title').sort({ title: 1 }).lean(),
+		Recipe.find({ householdId, _id: { $ne: recipe._id } }).select('title servings').sort({ title: 1 }).lean()
+	]);
 
 	return {
+		rezepte: rezepte.map((x) => ({ id: x._id.toString(), title: x.title as string, servings: (x.servings ?? 4) as number })),
 		buecher: buecher.map((b) => ({ id: b._id.toString(), title: b.title as string })),
 		recipe: {
 			...recipe,
