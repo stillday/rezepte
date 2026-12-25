@@ -4,6 +4,7 @@ import { connectMongoose } from '$lib/server/mongoose';
 import { Recipe } from '$lib/server/models/Recipe';
 import { resolveHouseholdId } from '$lib/server/household';
 import { seite } from '$lib/server/cookbookInput';
+import { pruefeZutaten } from '$lib/verknuepfung';
 import mongoose from 'mongoose';
 
 const ALLOWED_FIELDS = ['title', 'description', 'servings', 'prepTime', 'ingredients', 'steps', 'tags', 'nutrition', 'sourceUrl', 'imageUrl', 'cookbookId', 'cookbookPage'] as const;
@@ -27,6 +28,7 @@ function pickAllowed(body: Record<string, unknown>) {
 	// Buchverweis: gültige ID und ganze Seitenzahl, sonst entfernt (ob das Buch zum Haushalt gehört, prüft die Anzeige)
 	if ('cookbookId' in clean) clean.cookbookId = typeof clean.cookbookId === 'string' && /^[0-9a-f]{24}$/i.test(clean.cookbookId) ? clean.cookbookId : undefined;
 	if ('cookbookPage' in clean) clean.cookbookPage = seite(clean.cookbookPage);
+	if ('ingredients' in clean) clean.ingredients = pruefeZutaten(clean.ingredients);
 	return clean;
 }
 

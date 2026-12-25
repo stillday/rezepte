@@ -5,7 +5,9 @@ import { Recipe } from '$lib/server/models/Recipe';
 import { Pantry } from '$lib/server/models/Pantry';
 import { resolveHouseholdId } from '$lib/server/household';
 import { addIngredientsToBring } from '$lib/server/bringSync';
-import { scaleAmount } from '$lib/scaleAmount';
+import { einkaufsZutaten, fertigImVorrat, zusammenfassen, type Zutat } from '$lib/verknuepfung';
+import { ladeTeile } from '$lib/server/verknuepfung';
+import { istVorraetig } from '$lib/pantry';
 import { isValidObjectId } from 'mongoose';
 
 export const POST: RequestHandler = async (event) => {
@@ -27,10 +29,10 @@ export const POST: RequestHandler = async (event) => {
 	// Optional auf die gewählte Portionenzahl umrechnen (siehe Skalierung auf der Rezeptseite).
 	const ratio =
 		typeof servings === 'number' && recipe.servings ? servings / recipe.servings : 1;
-	const ingredients = (recipe.ingredients ?? []).map((ing: { name: string; amount?: string; unit?: string }) => ({
-		...ing,
-		amount: ratio !== 1 ? scaleAmount(ing.amount, ratio) : ing.amount
-	}));
+	// Verknüpfte Rezepte (z.B. Sauce) kommen mit ihren eigenen Zutaten auf die Liste.
+	const hauptrezept = { id: recipe._id.toString(), ingredients: (recipe.ingredients ?? []) as Zutat[] };
+	const teile = await ladeTeile(householdId, [hauptrezept]);
+	const ingredients = zusammenfassen(einkaufsZutaten(hauptrezept, ratio, teile, fertigImVorrat(pantry?.items ?? [], istVorraetig)));
 
 	try {
 		const result = await addIngredientsToBring({ id: session.user.id, email: session.user.email }, ingredients, pantry?.items ?? []);

@@ -14,6 +14,7 @@
 	$effect(() => {
 		scaledServings = r.servings || 4;
 	});
+	const teilIds = $derived(new Set(data.teile.map((t) => t.rezept.id)));
 	const ratio = $derived(r.servings ? scaledServings / r.servings : 1);
 
 	async function deleteRecipe() {
@@ -67,6 +68,13 @@
 
 			{#if r.description}
 				<p class="text-stone-500 dark:text-stone-400 font-nunito mb-4">{r.description}</p>
+			{/if}
+
+			{#if data.fehlt.length}
+				<p class="bg-amber-50 dark:bg-stone-700 border border-amber-300 dark:border-amber-500/60 rounded-2xl px-4 py-3 mb-4 text-sm font-nunito text-stone-700 dark:text-stone-200">
+					⚠️ <strong>Noch nicht eingetragen:</strong>
+					{data.fehlt.map((f) => (f.page && !f.name.includes(`S. ${f.page}`) ? `${f.name} (S. ${f.page})` : f.name)).join(', ')}
+				</p>
 			{/if}
 
 			<div class="flex flex-wrap gap-3 mb-4 text-sm text-stone-500 dark:text-stone-400 font-nunito">
@@ -124,7 +132,7 @@
 					<li class="flex items-center gap-3 py-1.5 border-b border-stone-50 dark:border-stone-700 last:border-0">
 						<span class="w-2 h-2 rounded-full bg-orange-400 shrink-0"></span>
 						<span class="font-nunito text-stone-700 dark:text-stone-300">
-							{#if ing.amount}<strong>{scaleAmount(ing.amount, ratio)} {ing.unit ?? ''}</strong>{' '}{/if}{ing.name}
+							{#if ing.amount}<strong>{scaleAmount(ing.amount, ratio)} {ing.unit ?? ''}</strong>{' '}{/if}{#if ing.link?.recipeId && teilIds.has(ing.link.recipeId)}<a href="#teil-{ing.link.recipeId}" class="text-orange-700 dark:text-orange-400 underline underline-offset-2 hover:no-underline">{ing.name}</a>{:else}{ing.name}{/if}
 						</span>
 					</li>
 				{/each}
@@ -135,6 +143,35 @@
 			</div>
 		</div>
 	{/if}
+
+	{#each data.teile as teil (teil.rezept.id)}
+		{@const portionen = teil.rezept.servings ? Math.round(teil.faktor * ratio * teil.rezept.servings * 10) / 10 : null}
+		<details open id="teil-{teil.rezept.id}" class="group scroll-mt-20 bg-white dark:bg-stone-800 rounded-3xl shadow-md p-6 border-l-4 border-orange-400">
+			<summary class="flex items-start justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400">
+				<div>
+					<p class="text-xs font-semibold font-nunito text-orange-700 dark:text-orange-400">🔗 Gehört dazu</p>
+					<h2 class="font-baloo font-bold text-xl text-stone-900 dark:text-stone-100">{teil.rezept.title}</h2>
+					<p class="text-sm font-nunito text-stone-500 dark:text-stone-400">
+						{#if portionen}Menge für {String(portionen).replace('.', ',')} {portionen === 1 ? 'Portion' : 'Portionen'}{/if}{#if portionen && teil.rezept.prepTime}{' · '}{/if}{#if teil.rezept.prepTime}⏱️ {teil.rezept.prepTime} Minuten{/if}
+					</p>
+				</div>
+				<span aria-hidden="true" class="shrink-0 text-stone-400 transition-transform group-open:rotate-180 motion-reduce:transition-none">▼</span>
+			</summary>
+			<ul class="mt-4 space-y-1">
+				{#each teil.rezept.ingredients as ing}
+					<li class="font-nunito text-stone-700 dark:text-stone-300 py-1 border-b border-stone-50 dark:border-stone-700 last:border-0">
+						{#if ing.amount}<strong>{scaleAmount(ing.amount, teil.faktor * ratio)} {ing.unit ?? ''}</strong>{' '}{/if}{ing.name}
+					</li>
+				{/each}
+			</ul>
+			{#if teil.rezept.steps.length}
+				<ol class="mt-4 space-y-3 list-decimal pl-6 font-nunito text-stone-700 dark:text-stone-300 marker:font-bold marker:text-orange-700 dark:marker:text-orange-400">
+					{#each teil.rezept.steps as step}<li class="pl-1">{step}</li>{/each}
+				</ol>
+			{/if}
+			<a href="/recipes/{teil.rezept.id}" class="inline-block mt-4 py-1 text-sm font-semibold font-nunito text-orange-700 dark:text-orange-400 hover:underline">Zum ganzen Rezept →</a>
+		</details>
+	{/each}
 
 	{#if r.steps?.length}
 		<div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-6 animate-fade-up recipe-stagger-2">
@@ -149,6 +186,17 @@
 					</li>
 				{/each}
 			</ol>
+		</div>
+	{/if}
+
+	{#if data.verwendetIn.length}
+		<div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-6">
+			<h2 class="font-baloo font-bold text-lg mb-2 text-stone-900 dark:text-stone-100">Wird gebraucht für</h2>
+			<ul class="font-nunito">
+				{#each data.verwendetIn as v (v.id)}
+					<li><a href="/recipes/{v.id}" class="inline-block py-1 text-orange-700 dark:text-orange-400 hover:underline">{v.title}</a></li>
+				{/each}
+			</ul>
 		</div>
 	{/if}
 </div>

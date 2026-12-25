@@ -6,6 +6,9 @@ import { Recipe } from '$lib/server/models/Recipe';
 import { Pantry } from '$lib/server/models/Pantry';
 import { resolveHouseholdId } from '$lib/server/household';
 import { addIngredientsToBring } from '$lib/server/bringSync';
+import { einkaufsZutaten, fertigImVorrat, zusammenfassen, type Zutat } from '$lib/verknuepfung';
+import { ladeTeile } from '$lib/server/verknuepfung';
+import { istVorraetig } from '$lib/pantry';
 
 export const POST: RequestHandler = async (event) => {
 	const session = await event.locals.auth();
@@ -22,7 +25,11 @@ export const POST: RequestHandler = async (event) => {
 		Recipe.find({ _id: { $in: recipeIds }, householdId }).lean(),
 		Pantry.findOne({ householdId }).lean()
 	]);
-	const ingredients = recipes.flatMap((r) => r.ingredients ?? []);
+	// Verknüpfte Rezepte (z.B. Sauce) kommen mit ihren eigenen Zutaten auf die Liste.
+	const hauptrezepte = recipes.map((r) => ({ id: r._id.toString(), ingredients: (r.ingredients ?? []) as Zutat[] }));
+	const teile = await ladeTeile(householdId, hauptrezepte);
+	const fertigDa = fertigImVorrat(pantry?.items ?? [], istVorraetig);
+	const ingredients = zusammenfassen(hauptrezepte.flatMap((r) => einkaufsZutaten(r, 1, teile, fertigDa)));
 
 	try {
 		const result = await addIngredientsToBring({ id: session.user.id, email: session.user.email }, ingredients, pantry?.items ?? []);
