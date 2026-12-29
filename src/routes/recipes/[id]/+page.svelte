@@ -33,7 +33,7 @@
 	<title>{r.title}</title>
 </svelte:head>
 
-<a href="/recipes" class="inline-flex items-center gap-2 text-stone-400 hover:text-orange-600 dark:hover:text-orange-400 font-nunito text-sm mb-6 transition-colors">
+<a href="/recipes" class="inline-flex items-center gap-2 text-stone-500 hover:text-orange-700 dark:hover:text-orange-400 font-nunito text-sm mb-6 transition-colors dark:text-stone-400">
 	← Zurück
 </a>
 
@@ -51,17 +51,17 @@
 			<div class="flex items-start justify-between gap-4 mb-3">
 				<h1 class="font-baloo font-extrabold text-2xl sm:text-3xl text-stone-900 dark:text-stone-100">{r.title}</h1>
 				<div class="flex gap-2 shrink-0">
-					<a href="/recipes/{r.id}/edit" class="text-xs font-semibold text-orange-500 hover:text-orange-600 bg-orange-50 dark:bg-stone-700 dark:hover:bg-stone-600 px-3 py-1.5 rounded-xl transition-colors">
+					<a href="/recipes/{r.id}/edit" class="text-xs font-semibold text-orange-700 hover:text-orange-800 bg-orange-50 dark:bg-stone-700 dark:hover:bg-stone-600 px-3 py-1.5 rounded-xl transition-colors dark:text-orange-300 dark:hover:text-orange-200">
 						✏️ Bearbeiten
 					</a>
-					<button onclick={deleteRecipe} class="text-xs font-semibold text-red-400 hover:text-red-500 bg-red-50 dark:bg-stone-700 dark:hover:bg-stone-600 px-3 py-1.5 rounded-xl transition-colors cursor-pointer">
+					<button onclick={deleteRecipe} class="text-xs font-semibold text-red-700 hover:text-red-900 bg-red-50 dark:bg-stone-700 dark:hover:bg-stone-600 px-3 py-1.5 rounded-xl transition-colors cursor-pointer dark:text-red-300 dark:hover:text-red-200">
 						🗑️
 					</button>
 				</div>
 			</div>
 
 			{#if data.buch}
-				<a href="/kochbuecher/{data.buch.id}" class="inline-flex items-center gap-1 text-sm text-orange-600 dark:text-orange-400 font-nunito mb-3 hover:underline">
+				<a href="/kochbuecher/{data.buch.id}" class="inline-flex items-center gap-1 text-sm text-orange-700 dark:text-orange-400 font-nunito mb-3 hover:underline">
 					📖 {data.buch.title}{#if r.cookbookPage}, Seite {r.cookbookPage}{/if}
 				</a>
 			{/if}
@@ -89,12 +89,12 @@
 						<button onclick={() => scaledServings++} class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-orange-100 dark:hover:bg-stone-700 cursor-pointer" aria-label="mehr Portionen">+</button>
 						Portionen
 						{#if scaledServings !== r.servings}
-							<button onclick={() => (scaledServings = r.servings)} class="text-xs text-orange-500 hover:text-orange-600 underline cursor-pointer">zurücksetzen</button>
+							<button onclick={() => (scaledServings = r.servings)} class="text-xs text-orange-700 hover:text-orange-800 underline cursor-pointer dark:text-orange-400 dark:hover:text-orange-300">zurücksetzen</button>
 						{/if}
 					</span>
 				{/if}
 				{#if r.sourceUrl?.startsWith('http')}
-					<a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 text-orange-500 hover:text-orange-600 dark:text-orange-400 dark:hover:text-orange-300">
+					<a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" class="flex items-center gap-1 text-orange-700 hover:text-orange-800 dark:text-orange-400 dark:hover:text-orange-300">
 						🔗 Quelle
 					</a>
 				{/if}
@@ -125,7 +125,7 @@
 		<div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-6 animate-fade-up">
 			<h2 class="font-baloo font-bold text-xl mb-4 flex items-center gap-2 text-stone-900 dark:text-stone-100">
 				🛒 Zutaten
-				<span class="text-sm font-nunito font-normal text-stone-400 dark:text-stone-500">({r.ingredients.length})</span>
+				<span class="text-sm font-nunito font-normal text-stone-500 dark:text-stone-400">({r.ingredients.length})</span>
 			</h2>
 			<ul class="space-y-2">
 				{#each r.ingredients as ing}
@@ -155,7 +155,7 @@
 						{#if portionen}Menge für {String(portionen).replace('.', ',')} {portionen === 1 ? 'Portion' : 'Portionen'}{/if}{#if portionen && teil.rezept.prepTime}{' · '}{/if}{#if teil.rezept.prepTime}⏱️ {teil.rezept.prepTime} Minuten{/if}
 					</p>
 				</div>
-				<span aria-hidden="true" class="shrink-0 text-stone-400 transition-transform group-open:rotate-180 motion-reduce:transition-none">▼</span>
+				<span aria-hidden="true" class="shrink-0 text-stone-500 transition-transform group-open:rotate-180 motion-reduce:transition-none dark:text-stone-400">▼</span>
 			</summary>
 			<ul class="mt-4 space-y-1">
 				{#each teil.rezept.ingredients as ing}

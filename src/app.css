@@ -23,6 +23,17 @@
 	color-scheme: dark;
 }
 
+/* Platzhalter lesbar halten (mind. 4,5:1); Klassen wie dark:placeholder:… gehen vor */
+@layer base {
+	::placeholder {
+		color: var(--color-stone-500);
+	}
+
+	.dark ::placeholder {
+		color: var(--color-stone-400);
+	}
+}
+
 /* Custom animations */
 @keyframes fade-up {
 	from {

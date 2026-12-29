@@ -46,7 +46,7 @@
 		versand: { label: 'Versand', icon: '📦' }
 	};
 
-	const input = 'w-full min-h-11 px-4 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500';
+	const input = 'w-full min-h-11 px-4 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito text-sm focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500';
 
 	async function api(methode: string, pfad: string, body?: unknown) {
 		const res = await fetch(pfad, {
@@ -160,7 +160,7 @@
 <div class="space-y-5 pb-10">
 	<div>
 		<h1 class="font-baloo font-extrabold text-3xl text-stone-900 dark:text-stone-100">Bezugsquellen</h1>
-		<p class="text-stone-400 dark:text-stone-500 font-nunito text-sm">
+		<p class="text-stone-500 dark:text-stone-400 font-nunito text-sm">
 			Wo es was gibt. Preise sind Richtwerte, immer mit dem Datum, an dem sie gesehen wurden.
 		</p>
 	</div>
@@ -176,7 +176,7 @@
 			</select>
 		</div>
 		<input bind:value={neuNote} type="text" placeholder="Notiz (Mindestbestellwert, Lieferzeit, …)" maxlength="500" class={input} />
-		<button onclick={shopAnlegen} class="min-h-11 bg-orange-500 hover:bg-orange-600 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer">
+		<button onclick={shopAnlegen} class="min-h-11 bg-orange-700 hover:bg-orange-800 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer">
 			+ Shop speichern
 		</button>
 	</div>
@@ -192,11 +192,11 @@
 				<div class="flex items-start justify-between gap-2">
 					<button class="min-w-0 text-left cursor-pointer" onclick={() => (offen = offen === shop.id ? null : shop.id)} aria-expanded={offen === shop.id}>
 						<span class="font-baloo font-bold text-lg text-stone-900 dark:text-stone-100">{typeConfig[shop.type]?.icon} {shop.name}</span>
-						<span class="block text-xs font-nunito text-stone-400 dark:text-stone-500">
+						<span class="block text-xs font-nunito text-stone-500 dark:text-stone-400">
 							{typeConfig[shop.type]?.label} · {quellen.filter((q) => q.storeId === shop.id).length} Artikel bekannt {offen === shop.id ? '▲' : '▼'}
 						</span>
 					</button>
-					<button onclick={() => shopLoeschen(shop)} class="shrink-0 w-11 h-11 flex items-center justify-center rounded-2xl text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-stone-700 cursor-pointer" aria-label="{shop.name} löschen">×</button>
+					<button onclick={() => shopLoeschen(shop)} class="shrink-0 w-11 h-11 flex items-center justify-center rounded-2xl text-stone-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-stone-700 cursor-pointer dark:text-stone-400 dark:hover:text-red-300" aria-label="{shop.name} löschen">×</button>
 				</div>
 
 				{#if offen === shop.id || suche.trim()}
@@ -219,10 +219,10 @@
 										gesehen {formatDatum(q.seenAt)}
 									</p>
 								</div>
-								<button onclick={() => quelleLoeschen(q)} class="shrink-0 w-11 h-11 flex items-center justify-center rounded-2xl text-stone-400 hover:text-red-500 cursor-pointer" aria-label="{q.itemName} entfernen">×</button>
+								<button onclick={() => quelleLoeschen(q)} class="shrink-0 w-11 h-11 flex items-center justify-center rounded-2xl text-stone-500 hover:text-red-700 cursor-pointer dark:text-stone-400 dark:hover:text-red-300" aria-label="{q.itemName} entfernen">×</button>
 							</div>
 						{:else}
-							<p class="text-sm text-stone-400 dark:text-stone-500 font-nunito">{suche.trim() ? 'Nichts gefunden.' : 'Noch keine Artikel bekannt.'}</p>
+							<p class="text-sm text-stone-500 dark:text-stone-400 font-nunito">{suche.trim() ? 'Nichts gefunden.' : 'Noch keine Artikel bekannt.'}</p>
 						{/each}
 					</div>
 
@@ -238,7 +238,7 @@
 							<input type="checkbox" bind:checked={qDa} class="w-5 h-5 accent-orange-500" />
 							Gibt es dort (ausschalten = „gibt es dort nicht“)
 						</label>
-						<button onclick={() => quelleSpeichern(shop)} class="min-h-11 bg-orange-500 hover:bg-orange-600 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer">
+						<button onclick={() => quelleSpeichern(shop)} class="min-h-11 bg-orange-700 hover:bg-orange-800 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer">
 							💾 Speichern
 						</button>
 					</div>
@@ -246,7 +246,7 @@
 			</div>
 		{/each}
 		{#if shops.length === 0}
-			<p class="text-center text-stone-400 dark:text-stone-500 font-nunito py-6">Noch keine Shops. Leg oben den ersten an.</p>
+			<p class="text-center text-stone-500 dark:text-stone-400 font-nunito py-6">Noch keine Shops. Leg oben den ersten an.</p>
 		{/if}
 	</div>
 </div>

@@ -40,7 +40,7 @@
 	<button
 		onclick={join}
 		disabled={joining}
-		class="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-baloo font-bold px-8 py-4 rounded-2xl shadow-md hover:shadow-lg active:scale-95 transition-all text-lg cursor-pointer"
+		class="bg-orange-700 hover:bg-orange-800 disabled:opacity-50 text-white font-baloo font-bold px-8 py-4 rounded-2xl shadow-md hover:shadow-lg active:scale-95 transition-all text-lg cursor-pointer"
 	>
 		{joining ? '⏳ Wird beigetreten…' : 'Beitreten'}
 	</button>

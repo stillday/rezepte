@@ -72,7 +72,7 @@
 			aria-pressed={favorite}
 			class="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-2xl font-baloo font-bold text-sm transition-all active:scale-95 cursor-pointer
 			{favorite
-				? 'bg-amber-400 text-white shadow-sm'
+				? 'bg-amber-400 text-stone-900 shadow-sm'
 				: 'bg-amber-50 dark:bg-stone-700 text-stone-500 dark:text-stone-300 border border-orange-100 dark:border-stone-600 hover:bg-orange-100 dark:hover:bg-stone-600'}"
 		>
 			<span class="text-lg leading-none {favorite ? '' : 'grayscale opacity-60'}">⭐</span>
@@ -82,7 +82,7 @@
 
 	{#if props.personen.length === 0}
 		<p class="text-sm text-stone-500 dark:text-stone-400 font-nunito">
-			Lege unter <a href="/household" class="text-orange-600 dark:text-orange-400 font-semibold hover:underline">Haushalt</a> fest, wer mitisst (z. B. Jan, Tristan, Finn) – dann kannst du hier für jeden festhalten, ob es geschmeckt hat.
+			Lege unter <a href="/household" class="text-orange-700 dark:text-orange-400 font-semibold hover:underline">Haushalt</a> fest, wer mitisst (z. B. Jan, Tristan, Finn) – dann kannst du hier für jeden festhalten, ob es geschmeckt hat.
 		</p>
 	{:else}
 		<ul class="divide-y divide-stone-100 dark:divide-stone-700">
@@ -91,7 +91,7 @@
 				<li class="flex items-center justify-between gap-3 py-2">
 					<div class="min-w-0">
 						<p class="font-baloo font-bold text-stone-800 dark:text-stone-200 truncate">{person.name}</p>
-						<p class="text-xs font-nunito text-stone-400 dark:text-stone-500">
+						<p class="text-xs font-nunito text-stone-500 dark:text-stone-400">
 							{aktuell ? URTEIL_INFO[aktuell].label : 'noch nicht probiert'}
 						</p>
 					</div>

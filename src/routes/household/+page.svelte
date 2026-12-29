@@ -97,7 +97,7 @@
 				<div>
 					<p class="font-nunito font-semibold text-sm text-stone-800 dark:text-stone-200">{member.name}</p>
 					{#if member.email}
-						<p class="font-nunito text-xs text-stone-400 dark:text-stone-500">{member.email}</p>
+						<p class="font-nunito text-xs text-stone-500 dark:text-stone-400">{member.email}</p>
 					{/if}
 				</div>
 			</li>
@@ -123,7 +123,7 @@
 					<button
 						onclick={() => personEntfernen(i)}
 						aria-label="{person.name} entfernen"
-						class="w-11 h-11 shrink-0 rounded-2xl text-stone-400 hover:text-red-500 bg-stone-50 dark:bg-stone-700 hover:bg-red-50 dark:hover:bg-stone-600 transition-colors cursor-pointer"
+						class="w-11 h-11 shrink-0 rounded-2xl text-stone-500 hover:text-red-700 bg-stone-50 dark:bg-stone-700 hover:bg-red-50 dark:hover:bg-stone-600 transition-colors cursor-pointer dark:text-stone-300 dark:hover:text-red-300"
 					>
 						✕
 					</button>
@@ -137,12 +137,12 @@
 			maxlength="40"
 			placeholder="Name, z. B. Tristan"
 			aria-label="Neue Person"
-			class="flex-1 min-w-0 min-h-11 px-4 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500"
+			class="flex-1 min-w-0 min-h-11 px-4 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-2xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500"
 		/>
 		<button
 			type="submit"
 			disabled={!neuerName.trim() || entwurf.length >= 20}
-			class="min-h-11 px-4 shrink-0 bg-amber-50 dark:bg-stone-700 text-orange-600 dark:text-orange-400 border border-orange-200 dark:border-stone-600 font-baloo font-bold rounded-2xl transition-all active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+			class="min-h-11 px-4 shrink-0 bg-amber-50 dark:bg-stone-700 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-stone-600 font-baloo font-bold rounded-2xl transition-all active:scale-95 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
 		>
 			+ Dazu
 		</button>
@@ -151,7 +151,7 @@
 		<button
 			onclick={personenSpeichern}
 			disabled={speichertPersonen}
-			class="w-full sm:w-auto min-h-11 bg-orange-500 hover:bg-orange-600 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+			class="w-full sm:w-auto min-h-11 bg-orange-700 hover:bg-orange-800 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer disabled:opacity-50"
 		>
 			{speichertPersonen ? 'Speichert …' : 'Speichern'}
 		</button>
@@ -172,7 +172,7 @@
 		/>
 		<button
 			onclick={copyLink}
-			class="bg-orange-500 hover:bg-orange-600 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer"
+			class="bg-orange-700 hover:bg-orange-800 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer"
 		>
 			📋 Kopieren
 		</button>
@@ -180,7 +180,7 @@
 	<button
 		onclick={regenerateCode}
 		disabled={regenerating}
-		class="text-sm text-stone-400 hover:text-red-500 dark:hover:text-red-400 font-nunito cursor-pointer transition-colors disabled:opacity-50"
+		class="text-sm text-stone-500 hover:text-red-700 dark:hover:text-red-300 font-nunito cursor-pointer transition-colors disabled:opacity-50 dark:text-stone-400"
 	>
 		Link zurückziehen &amp; neuen erzeugen
 	</button>

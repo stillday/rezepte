@@ -57,11 +57,11 @@
 <div class="flex items-center justify-between gap-4 mb-6">
 	<div>
 		<h1 class="font-baloo font-extrabold text-3xl text-stone-900 dark:text-stone-100">Kochbücher</h1>
-		<p class="text-stone-400 dark:text-stone-500 font-nunito text-sm">{data.buecher.length} Bücher im Regal</p>
+		<p class="text-stone-500 dark:text-stone-400 font-nunito text-sm">{data.buecher.length} Bücher im Regal</p>
 	</div>
 	<button
 		onclick={() => (zeigeNeu = !zeigeNeu)}
-		class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl shadow-md active:scale-95 transition-all cursor-pointer"
+		class="inline-flex items-center gap-2 bg-orange-700 hover:bg-orange-800 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl shadow-md active:scale-95 transition-all cursor-pointer"
 	>
 		<span class="text-lg">+</span><span>Buch</span>
 	</button>
@@ -74,7 +74,7 @@
 		<input bind:value={publisher} maxlength="200" placeholder="Verlag" class={feld} />
 		<input bind:value={category} maxlength="200" placeholder="Kategorie (z. B. Asien, Brot)" list="kategorien" class={feld} />
 		<datalist id="kategorien">{#each kategorien as k (k)}<option value={k}></option>{/each}</datalist>
-		<button disabled={speichert} class="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl cursor-pointer">
+		<button disabled={speichert} class="bg-orange-700 hover:bg-orange-800 disabled:opacity-50 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl cursor-pointer">
 			Ins Regal stellen
 		</button>
 	</form>
@@ -90,11 +90,11 @@
 {#if data.buecher.length === 0}
 	<div class="text-center py-16">
 		<div class="text-6xl mb-4">📚</div>
-		<p class="font-baloo font-bold text-xl text-stone-400 dark:text-stone-500">Noch keine Kochbücher im Regal</p>
+		<p class="font-baloo font-bold text-xl text-stone-500 dark:text-stone-400">Noch keine Kochbücher im Regal</p>
 	</div>
 {:else}
 	{#each gruppen as g (g.k)}
-		<h2 class="font-baloo font-bold text-lg text-orange-600 dark:text-orange-400 mt-6 mb-2">{g.k}</h2>
+		<h2 class="font-baloo font-bold text-lg text-orange-700 dark:text-orange-400 mt-6 mb-2">{g.k}</h2>
 		<ul class="grid gap-2 sm:grid-cols-2">
 			{#each g.buecher as b (b.id)}
 				<li>
@@ -106,7 +106,7 @@
 						<div class="text-sm text-stone-500 dark:text-stone-400 font-nunito">
 							{[b.author, b.publisher].filter(Boolean).join(' · ') || '—'}
 						</div>
-						<div class="text-xs text-stone-400 dark:text-stone-500 font-nunito mt-1">
+						<div class="text-xs text-stone-500 dark:text-stone-400 font-nunito mt-1">
 							{b.eintraege ? `${b.eintraege} Rezepte im Verzeichnis` : 'Verzeichnis fehlt noch'}{b.rezepte ? ` · ${b.rezepte} in der App` : ''}
 						</div>
 					</a>

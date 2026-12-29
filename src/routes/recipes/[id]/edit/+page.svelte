@@ -98,7 +98,7 @@
 	<title>{title || 'Rezept bearbeiten'}</title>
 </svelte:head>
 
-<a href="/recipes/{recipeId}" class="inline-flex items-center gap-2 text-stone-400 hover:text-orange-600 dark:hover:text-orange-400 font-nunito text-sm mb-6 transition-colors">
+<a href="/recipes/{recipeId}" class="inline-flex items-center gap-2 text-stone-500 hover:text-orange-700 dark:hover:text-orange-400 font-nunito text-sm mb-6 transition-colors dark:text-stone-400">
 	← Zurück
 </a>
 
@@ -109,11 +109,11 @@
 		<h2 class="font-baloo font-bold text-lg text-stone-900 dark:text-stone-100">Grundinfo</h2>
 		<div>
 			<label for="recipe-title" class="block text-sm font-semibold text-stone-600 dark:text-stone-400 mb-1.5 font-nunito">Titel *</label>
-			<input id="recipe-title" bind:value={title} type="text" placeholder="Spaghetti Bolognese" class="w-full px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
+			<input id="recipe-title" bind:value={title} type="text" placeholder="Spaghetti Bolognese" class="w-full px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
 		</div>
 		<div>
 			<label for="recipe-description" class="block text-sm font-semibold text-stone-600 dark:text-stone-400 mb-1.5 font-nunito">Beschreibung</label>
-			<textarea id="recipe-description" bind:value={description} rows="2" placeholder="Kurze Beschreibung…" class="w-full px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500 resize-none"></textarea>
+			<textarea id="recipe-description" bind:value={description} rows="2" placeholder="Kurze Beschreibung…" class="w-full px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500 resize-none"></textarea>
 		</div>
 		<div class="grid grid-cols-2 gap-3">
 			<div>
@@ -122,7 +122,7 @@
 			</div>
 			<div>
 				<label for="recipe-preptime" class="block text-sm font-semibold text-stone-600 dark:text-stone-400 mb-1.5 font-nunito">⏱️ Zeit (Min)</label>
-				<input id="recipe-preptime" bind:value={prepTime} type="number" min="1" placeholder="30" class="w-full px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
+				<input id="recipe-preptime" bind:value={prepTime} type="number" min="1" placeholder="30" class="w-full px-4 py-2.5 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-2xl font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
 			</div>
 		</div>
 		{#if data.buecher.length}
@@ -149,7 +149,7 @@
 				<button
 					onclick={() => toggleTag(t.key)}
 					class="px-3 py-1.5 rounded-full text-sm font-semibold font-nunito transition-all active:scale-95 cursor-pointer
-					{tags.includes(t.key) ? 'bg-orange-500 text-white' : 'bg-amber-50 dark:bg-stone-700 text-stone-600 dark:text-stone-300 border border-orange-100 dark:border-stone-600 hover:bg-orange-100 dark:hover:bg-stone-600'}"
+					{tags.includes(t.key) ? 'bg-orange-700 text-white' : 'bg-amber-50 dark:bg-stone-700 text-stone-600 dark:text-stone-300 border border-orange-100 dark:border-stone-600 hover:bg-orange-100 dark:hover:bg-stone-600'}"
 				>
 					{t.label}
 				</button>
@@ -186,9 +186,9 @@
 		<h2 class="font-baloo font-bold text-lg text-stone-900 dark:text-stone-100">🛒 Zutaten</h2>
 		{#each ingredients as ing, i}
 			<div class="flex gap-2 items-center">
-				<input bind:value={ing.amount} type="text" placeholder="200" class="w-20 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
-				<input bind:value={ing.unit} type="text" placeholder="g" class="w-16 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
-				<input bind:value={ing.name} type="text" placeholder="Mehl" class="flex-1 min-w-0 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
+				<input bind:value={ing.amount} type="text" placeholder="200" class="w-20 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
+				<input bind:value={ing.unit} type="text" placeholder="g" class="w-16 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
+				<input bind:value={ing.name} type="text" placeholder="Mehl" class="flex-1 min-w-0 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500" />
 				<button
 					type="button"
 					onclick={() => (linkOffen = linkOffen === i ? null : i)}
@@ -197,7 +197,7 @@
 					title="Mit Rezept verknüpfen"
 					class="shrink-0 w-9 h-9 rounded-xl cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400 {ing.link ? 'bg-orange-200 dark:bg-orange-900/60' : 'opacity-50 hover:opacity-100 hover:bg-orange-100 dark:hover:bg-stone-700'}"
 				>🔗</button>
-				<button onclick={() => removeIngredient(i)} class="text-red-300 hover:text-red-500 transition-colors cursor-pointer text-lg" aria-label="{ing.name || 'Zutat'} entfernen">×</button>
+				<button onclick={() => removeIngredient(i)} class="text-red-700 hover:text-red-900 transition-colors cursor-pointer text-lg dark:text-red-300 dark:hover:text-red-200" aria-label="{ing.name || 'Zutat'} entfernen">×</button>
 			</div>
 			{#if linkOffen === i}
 				<div class="grid grid-cols-[1fr_6rem] gap-3 bg-orange-50 dark:bg-stone-700/50 rounded-2xl p-3 font-nunito">
@@ -226,7 +226,7 @@
 				</div>
 			{/if}
 		{/each}
-		<button onclick={addIngredient} class="text-sm text-orange-500 hover:text-orange-600 dark:text-orange-400 dark:hover:text-orange-300 font-semibold font-nunito cursor-pointer transition-colors">
+		<button onclick={addIngredient} class="text-sm text-orange-700 hover:text-orange-800 dark:text-orange-400 dark:hover:text-orange-300 font-semibold font-nunito cursor-pointer transition-colors">
 			+ Zutat hinzufügen
 		</button>
 	</div>
@@ -240,12 +240,12 @@
 					bind:value={steps[i]}
 					rows="2"
 					placeholder="Schritt beschreiben…"
-					class="flex-1 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500 resize-none"
+					class="flex-1 px-3 py-2 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500 resize-none"
 				></textarea>
-				<button onclick={() => removeStep(i)} class="text-red-300 hover:text-red-500 mt-2 cursor-pointer text-lg transition-colors">×</button>
+				<button onclick={() => removeStep(i)} class="text-red-700 hover:text-red-900 mt-2 cursor-pointer text-lg transition-colors dark:text-red-300 dark:hover:text-red-200">×</button>
 			</div>
 		{/each}
-		<button onclick={addStep} class="text-sm text-orange-500 hover:text-orange-600 dark:text-orange-400 dark:hover:text-orange-300 font-semibold font-nunito cursor-pointer transition-colors">
+		<button onclick={addStep} class="text-sm text-orange-700 hover:text-orange-800 dark:text-orange-400 dark:hover:text-orange-300 font-semibold font-nunito cursor-pointer transition-colors">
 			+ Schritt hinzufügen
 		</button>
 	</div>
@@ -253,7 +253,7 @@
 	<button
 		onclick={save}
 		disabled={saving || !title.trim()}
-		class="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-baloo font-bold py-4 rounded-2xl shadow-md hover:shadow-lg active:scale-95 transition-all text-lg cursor-pointer"
+		class="w-full bg-orange-700 hover:bg-orange-800 disabled:opacity-50 text-white font-baloo font-bold py-4 rounded-2xl shadow-md hover:shadow-lg active:scale-95 transition-all text-lg cursor-pointer"
 	>
 		{saving ? '⏳ Wird gespeichert…' : '✅ Rezept speichern'}
 	</button>

@@ -19,7 +19,7 @@
 			<li><strong>Konto:</strong> Name, E-Mail-Adresse und Adresse des Profilbilds aus deinem Google-Konto, dazu die Anmeldesitzung.</li>
 			<li><strong>Haushalt:</strong> Name des Haushalts, Mitglieder und die Namen der Personen, die mitessen, samt Bewertung („wem schmeckt’s“).</li>
 			<li><strong>Inhalte:</strong> Rezepte, Kochbücher, Wochenplan, Vorrat, Läden und Preise von Kassabons, die du einträgst oder einliest. Alle Mitglieder deines Haushalts sehen sie.</li>
-			<li><strong>Verbindungen (freiwillig):</strong> Zugang zu Bring! und eigener KI-Schlüssel, beides verschlüsselt gespeichert.</li>
+			<li><strong>Verbindungen (freiwillig):</strong> Deine Bring!-Zugangsschlüssel und dein eigener KI-Schlüssel, beide verschlüsselt. Dazu unverschlüsselt deine E-Mail-Adresse und Kennung bei Bring! sowie die gewählte Liste. Dein Bring!-Passwort speichern wir nicht.</li>
 			<li><strong>Server-Protokolle:</strong> IP-Adresse, Zeitpunkt, aufgerufene Adresse und Browser-Kennung, um Fehler und Angriffe zu erkennen.</li>
 		</ul>
 	</section>

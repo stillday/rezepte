@@ -337,7 +337,7 @@
 	<div class="flex items-center justify-between flex-wrap gap-3">
 		<div>
 			<h1 class="font-baloo font-extrabold text-3xl text-stone-900 dark:text-stone-100">📅 Wochenplaner</h1>
-			<p class="text-stone-400 dark:text-stone-500 font-nunito text-sm">Wiederkehrender Plan. Häkchen gelten für diese Woche, am Montag ist alles wieder offen.</p>
+			<p class="text-stone-500 dark:text-stone-400 font-nunito text-sm">Wiederkehrender Plan. Häkchen gelten für diese Woche, am Montag ist alles wieder offen.</p>
 		</div>
 		<div class="flex gap-2">
 			<button
@@ -350,7 +350,7 @@
 			<button
 				onclick={savePlan}
 				disabled={saving}
-				class="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl shadow-md active:scale-95 transition-all cursor-pointer"
+				class="bg-orange-700 hover:bg-orange-800 disabled:opacity-50 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl shadow-md active:scale-95 transition-all cursor-pointer"
 			>
 				{saving ? '⏳' : '💾'} Speichern
 			</button>
@@ -408,8 +408,8 @@
 								onkeyup={(e) => e.key === ' ' && e.preventDefault()}
 								onclick={(e) => griffClick(e, slot.uid)}
 								onblur={() => cancelHeld(slot.uid)}
-								class="grow basis-32 min-w-0 self-stretch text-left hyphens-auto [overflow-wrap:anywhere] pl-3 pr-1 py-2 text-sm font-nunito {slot.erledigt ? 'line-through text-stone-500 dark:text-stone-400' : 'text-stone-700 dark:text-stone-300'} rounded-xl cursor-grab focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400"
-							>{title}{#if teile.length}<span class="block mt-1 text-xs text-stone-500 dark:text-stone-400"><span aria-hidden="true">🔗</span> dazu: {teile.join(', ')}</span>{/if}</button>
+								class="grow basis-32 min-w-0 self-stretch text-left hyphens-auto [overflow-wrap:anywhere] pl-3 pr-1 py-2 text-sm font-nunito {slot.erledigt ? 'line-through text-stone-500 dark:text-stone-300' : 'text-stone-700 dark:text-stone-300'} rounded-xl cursor-grab focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400"
+							>{title}{#if teile.length}<span class="block mt-1 text-xs text-stone-500 dark:text-stone-300"><span aria-hidden="true">🔗</span> dazu: {teile.join(', ')}</span>{/if}</button>
 							<div class="flex shrink-0 gap-0.5">
 								<button
 									type="button"
@@ -420,13 +420,13 @@
 									aria-expanded={menuFor === slot.uid}
 									aria-label="„{title}“ verschieben nach …"
 									title="Verschieben nach …"
-									class="w-8 h-9 shrink-0 rounded-lg text-stone-500 dark:text-stone-300 hover:text-orange-600 dark:hover:text-orange-400 cursor-pointer focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400"
+									class="w-8 h-9 shrink-0 rounded-lg text-stone-500 dark:text-stone-300 hover:text-orange-700 dark:hover:text-orange-400 cursor-pointer focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400"
 								>⇄</button>
 								<button
 									type="button"
 									data-knopf
 									onclick={() => removeSlot(slot.uid)}
-									class="w-7 h-9 shrink-0 rounded-lg text-red-500 hover:text-red-600 dark:text-red-300 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400"
+									class="w-7 h-9 shrink-0 rounded-lg text-red-700 hover:text-red-900 dark:text-red-300 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-orange-600 dark:focus-visible:outline-orange-400 dark:hover:text-red-200"
 									aria-label="„{title}“ entfernen"
 								>×</button>
 							</div>
@@ -469,7 +469,7 @@
 					<button
 						onclick={() => (picking = day)}
 						disabled={data.recipes.length === 0}
-						class="w-full text-sm text-orange-500 hover:text-orange-600 dark:text-orange-400 font-semibold font-nunito cursor-pointer transition-colors disabled:opacity-40"
+						class="w-full text-sm text-orange-700 hover:text-orange-800 dark:text-orange-400 font-semibold font-nunito cursor-pointer transition-colors disabled:opacity-40 dark:hover:text-orange-300"
 					>
 						+ Rezept
 					</button>
