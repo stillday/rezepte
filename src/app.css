@@ -1,8 +1,10 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/baloo-2';
+@import '@fontsource-variable/nunito';
 
 @theme {
-	--font-baloo: 'Baloo 2', system-ui, sans-serif;
-	--font-nunito: 'Nunito', system-ui, sans-serif;
+	--font-baloo: 'Baloo 2 Variable', system-ui, sans-serif;
+	--font-nunito: 'Nunito Variable', system-ui, sans-serif;
 
 	--color-primary: #EA580C;
 	--color-primary-light: #FB923C;

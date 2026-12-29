@@ -55,5 +55,10 @@
 		{@render children()}
 	</main>
 
+	<footer class="max-w-4xl mx-auto px-4 py-6 flex justify-center gap-6 text-sm text-stone-600 dark:text-stone-300">
+		<a href="/impressum" class="inline-flex items-center min-h-11 underline hover:text-orange-700 dark:hover:text-orange-400">Impressum</a>
+		<a href="/datenschutz" class="inline-flex items-center min-h-11 underline hover:text-orange-700 dark:hover:text-orange-400">Datenschutz</a>
+	</footer>
+
 	<Toast />
 </div>
