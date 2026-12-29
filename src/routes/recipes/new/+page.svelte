@@ -34,7 +34,7 @@
 </script>
 
 {#if isManual}
-	<div class="min-h-[60vh] flex flex-col items-center justify-center text-center text-stone-400 dark:text-stone-500 font-nunito">
+	<div class="min-h-[60vh] flex flex-col items-center justify-center text-center text-stone-500 dark:text-stone-400 font-nunito">
 		<div class="text-5xl mb-4 animate-pop-in">🍳</div>
 		<p>Neues Rezept wird angelegt…</p>
 	</div>

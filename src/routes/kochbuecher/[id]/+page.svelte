@@ -83,7 +83,7 @@
 	<title>{b.title}</title>
 </svelte:head>
 
-<a href="/kochbuecher" class="inline-flex items-center gap-2 text-stone-400 hover:text-orange-600 dark:hover:text-orange-400 font-nunito text-sm mb-6 transition-colors">
+<a href="/kochbuecher" class="inline-flex items-center gap-2 text-stone-500 hover:text-orange-700 dark:hover:text-orange-400 font-nunito text-sm mb-6 transition-colors dark:text-stone-400">
 	← Regal
 </a>
 
@@ -92,9 +92,9 @@
 		<div>
 			<h1 class="font-baloo font-extrabold text-2xl sm:text-3xl text-stone-900 dark:text-stone-100">📖 {b.title}</h1>
 			<p class="text-stone-500 dark:text-stone-400 font-nunito">{[b.author, b.publisher, b.category].filter(Boolean).join(' · ')}</p>
-			{#if b.notes}<p class="text-sm text-stone-400 dark:text-stone-500 font-nunito mt-2">{b.notes}</p>{/if}
+			{#if b.notes}<p class="text-sm text-stone-500 dark:text-stone-400 font-nunito mt-2">{b.notes}</p>{/if}
 		</div>
-		<button onclick={loeschen} class="text-xs font-semibold text-red-400 hover:text-red-500 bg-red-50 dark:bg-stone-700 px-3 py-1.5 rounded-xl cursor-pointer" aria-label="Buch aus dem Regal nehmen">🗑️</button>
+		<button onclick={loeschen} class="text-xs font-semibold text-red-700 hover:text-red-900 bg-red-50 dark:bg-stone-700 px-3 py-1.5 rounded-xl cursor-pointer dark:text-red-300 dark:hover:text-red-200" aria-label="Buch aus dem Regal nehmen">🗑️</button>
 	</div>
 </div>
 
@@ -104,7 +104,7 @@
 		{#each data.rezepte as r (r.id)}
 			<li>
 				<a href="/recipes/{r.id}" class="block bg-white dark:bg-stone-800 rounded-2xl shadow-sm hover:shadow-md p-3 font-nunito text-stone-800 dark:text-stone-100">
-					🍽️ {r.title}{#if r.page}<span class="text-stone-400">{' · S. '}{r.page}</span>{/if}
+					🍽️ {r.title}{#if r.page}<span class="text-stone-500 dark:text-stone-400">{' · S. '}{r.page}</span>{/if}
 				</a>
 			</li>
 		{/each}
@@ -113,32 +113,32 @@
 
 <div class="flex items-center justify-between gap-4 mb-3">
 	<h2 class="font-baloo font-bold text-lg text-stone-800 dark:text-stone-200">Rezeptverzeichnis ({b.index.length})</h2>
-	<button onclick={() => (zeigeImport = !zeigeImport)} class="text-sm font-semibold text-orange-500 hover:text-orange-600 cursor-pointer">+ Einträge</button>
+	<button onclick={() => (zeigeImport = !zeigeImport)} class="text-sm font-semibold text-orange-700 hover:text-orange-800 cursor-pointer dark:text-orange-400 dark:hover:text-orange-300">+ Einträge</button>
 </div>
 
 {#if zeigeImport}
 	<div class="bg-white dark:bg-stone-800 rounded-3xl shadow-md p-5 mb-4 grid gap-3">
 		<p class="text-sm text-stone-500 dark:text-stone-400 font-nunito">Eine Zeile je Rezept: <code>Titel ; Seite ; Kapitel</code> (Seite und Kapitel freiwillig).</p>
 		<textarea bind:value={rohtext} rows="6" class="{feld} font-mono text-sm" placeholder="Ramen mit Miso ; 42 ; Suppen"></textarea>
-		<button onclick={verzeichnisAnhaengen} disabled={arbeitet} class="justify-self-start bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-baloo font-bold px-5 py-2 rounded-2xl cursor-pointer">Anhängen</button>
+		<button onclick={verzeichnisAnhaengen} disabled={arbeitet} class="justify-self-start bg-orange-700 hover:bg-orange-800 disabled:opacity-50 text-white font-baloo font-bold px-5 py-2 rounded-2xl cursor-pointer">Anhängen</button>
 	</div>
 {/if}
 
 {#if b.index.length === 0}
-	<p class="text-stone-400 dark:text-stone-500 font-nunito text-sm">Noch kein Verzeichnis. Mira sucht es, oder du trägst Rezepte selbst ein.</p>
+	<p class="text-stone-500 dark:text-stone-400 font-nunito text-sm">Noch kein Verzeichnis. Mira sucht es, oder du trägst Rezepte selbst ein.</p>
 {:else}
 	<input bind:value={suche} type="search" placeholder="Im Verzeichnis suchen …" class="{feld} w-full mb-4" />
 	{#each kapitel as k (k)}
-		{#if k}<h3 class="font-baloo font-bold text-orange-600 dark:text-orange-400 mt-4 mb-1">{k}</h3>{/if}
+		{#if k}<h3 class="font-baloo font-bold text-orange-700 dark:text-orange-400 mt-4 mb-1">{k}</h3>{/if}
 		<ul class="divide-y divide-orange-50 dark:divide-stone-700 bg-white dark:bg-stone-800 rounded-2xl shadow-sm">
 			{#each treffer.filter((e) => e.chapter === k) as e, i (i)}
 				{@const id = schonDa.get(e.title.toLowerCase())}
 				<li class="flex items-center justify-between gap-3 px-4 py-2.5 font-nunito">
-					<span class="text-stone-800 dark:text-stone-100">{e.title}{#if e.page}<span class="text-stone-400">{' · S. '}{e.page}</span>{/if}</span>
+					<span class="text-stone-800 dark:text-stone-100">{e.title}{#if e.page}<span class="text-stone-500 dark:text-stone-400">{' · S. '}{e.page}</span>{/if}</span>
 					{#if id}
-						<a href="/recipes/{id}" class="text-xs font-semibold text-green-600 shrink-0">✓ in der App</a>
+						<a href="/recipes/{id}" class="text-xs font-semibold text-green-700 shrink-0 dark:text-green-400">✓ in der App</a>
 					{:else}
-						<button onclick={() => uebernehmen(e)} disabled={arbeitet} class="text-xs font-semibold text-orange-500 hover:text-orange-600 bg-orange-50 dark:bg-stone-700 px-3 py-1.5 rounded-xl shrink-0 cursor-pointer disabled:opacity-50">
+						<button onclick={() => uebernehmen(e)} disabled={arbeitet} class="text-xs font-semibold text-orange-700 hover:text-orange-800 bg-orange-50 dark:bg-stone-700 px-3 py-1.5 rounded-xl shrink-0 cursor-pointer disabled:opacity-50 dark:text-orange-300 dark:hover:text-orange-200">
 							+ als Rezept
 						</button>
 					{/if}

@@ -32,8 +32,8 @@
 	}
 
 	const feld = 'w-full px-4 py-3 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 border border-orange-100 dark:border-stone-600 rounded-2xl text-base font-nunito focus:outline-none focus:ring-2 focus:ring-orange-400';
-	const knopf = 'min-h-11 bg-orange-600 hover:bg-orange-700 disabled:opacity-50 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer';
-	const trennen = 'min-h-11 text-sm text-stone-500 hover:text-red-600 dark:text-stone-400 dark:hover:text-red-400 font-nunito font-semibold cursor-pointer disabled:opacity-50';
+	const knopf = 'min-h-11 bg-orange-700 hover:bg-orange-800 disabled:opacity-50 text-white font-baloo font-bold px-5 py-2.5 rounded-2xl transition-all active:scale-95 cursor-pointer';
+	const trennen = 'min-h-11 text-sm text-stone-500 hover:text-red-700 dark:text-stone-400 dark:hover:text-red-300 font-nunito font-semibold cursor-pointer disabled:opacity-50';
 	const karte = 'bg-white dark:bg-stone-800 rounded-3xl shadow-md p-5 space-y-4 mb-5';
 	const text = 'text-sm text-stone-600 dark:text-stone-300 font-nunito';
 	const label = 'block text-sm font-semibold text-stone-700 dark:text-stone-200 font-nunito mb-1';
@@ -51,7 +51,7 @@
 	{#if data.bring}
 		<p class={text}>✅ Verbunden als <strong>{data.bring.email}</strong></p>
 		{#if data.bring.fehler}
-			<p class="text-sm text-red-600 dark:text-red-400 font-nunito" role="alert">{data.bring.fehler}</p>
+			<p class="text-sm text-red-700 dark:text-red-300 font-nunito" role="alert">{data.bring.fehler}</p>
 		{:else if data.bring.listen.length}
 			<div>
 				<label for="bring-liste" class={label}>Zutaten kommen auf diese Liste</label>
@@ -93,7 +93,7 @@
 	{#if data.ki}
 		<p class={text}>✅ {KI_ANBIETER[data.ki.anbieter].name}, Schlüssel endet auf <strong>{data.ki.endung}</strong></p>
 		{#if data.ki.fehler}
-			<p class="text-sm text-red-600 dark:text-red-400 font-nunito" role="alert">{data.ki.fehler}</p>
+			<p class="text-sm text-red-700 dark:text-red-300 font-nunito" role="alert">{data.ki.fehler}</p>
 		{:else}
 			<div>
 				<label for="ki-modell" class={label}>Modell</label>

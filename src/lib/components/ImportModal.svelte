@@ -127,7 +127,7 @@
 		<div class="bg-white dark:bg-stone-800 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
 			<div class="flex items-center justify-between p-5 border-b border-orange-100 dark:border-stone-700">
 				<h2 class="font-baloo font-bold text-xl text-stone-900 dark:text-stone-100">Rezept hinzufügen</h2>
-				<button onclick={onclose} class="text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 text-2xl leading-none cursor-pointer transition-colors" aria-label="Schließen">×</button>
+				<button onclick={onclose} class="text-stone-500 hover:text-stone-600 dark:hover:text-stone-200 text-2xl leading-none cursor-pointer transition-colors dark:text-stone-400" aria-label="Schließen">×</button>
 			</div>
 
 			<div class="flex border-b border-orange-100 dark:border-stone-700">
@@ -135,7 +135,7 @@
 					<button
 						onclick={() => (tab = t.key)}
 						class="flex-1 py-3 text-sm font-semibold font-nunito transition-colors cursor-pointer
-						{tab === t.key ? 'text-orange-600 dark:text-orange-400 border-b-2 border-orange-500' : 'text-stone-400 dark:text-stone-500 hover:text-stone-600 dark:hover:text-stone-300'}"
+						{tab === t.key ? 'text-orange-700 dark:text-orange-400 border-b-2 border-orange-500' : 'text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300'}"
 					>
 						{t.label}
 					</button>
@@ -150,12 +150,12 @@
 							type="url"
 							bind:value={url}
 							placeholder="Webseite, Instagram- oder TikTok-Link…"
-							class="w-full px-4 py-3 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-500 border border-orange-100 dark:border-stone-600 rounded-2xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500"
+							class="w-full px-4 py-3 bg-amber-50 dark:bg-stone-700 dark:text-stone-100 dark:placeholder:text-stone-300 border border-orange-100 dark:border-stone-600 rounded-2xl text-sm font-nunito focus:outline-none focus:ring-2 focus:ring-orange-300 dark:focus:ring-orange-500"
 						/>
 						<button
 							onclick={importUrl}
 							disabled={loading || !url.trim()}
-							class="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-baloo font-bold py-3 rounded-2xl transition-all active:scale-95 cursor-pointer"
+							class="w-full bg-orange-700 hover:bg-orange-800 disabled:opacity-50 text-white font-baloo font-bold py-3 rounded-2xl transition-all active:scale-95 cursor-pointer"
 						>
 							{loading ? '⏳ Wird importiert…' : '🔗 Rezept importieren'}
 						</button>
@@ -174,26 +174,26 @@
 							/>
 							<div class="border-2 border-dashed border-orange-200 dark:border-stone-600 rounded-2xl p-8 text-center hover:border-orange-400 dark:hover:border-orange-500 transition-colors bg-amber-50 dark:bg-stone-700">
 								{#if scanFile}
-									<p class="font-semibold text-orange-600 dark:text-orange-400 font-nunito">📷 {scanFile.name}</p>
+									<p class="font-semibold text-orange-700 dark:text-orange-300 font-nunito">📷 {scanFile.name}</p>
 								{:else}
-									<p class="text-stone-400 dark:text-stone-500 font-nunito">📷 Foto aufnehmen oder auswählen</p>
+									<p class="text-stone-500 dark:text-stone-300 font-nunito">📷 Foto aufnehmen oder auswählen</p>
 								{/if}
 							</div>
 						</label>
 						<button
 							onclick={importScan}
 							disabled={loading || !scanFile}
-							class="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white font-baloo font-bold py-3 rounded-2xl transition-all active:scale-95 cursor-pointer"
+							class="w-full bg-orange-700 hover:bg-orange-800 disabled:opacity-50 text-white font-baloo font-bold py-3 rounded-2xl transition-all active:scale-95 cursor-pointer"
 						>
 							{loading ? '⏳ Wird gescannt…' : '📷 Rezept scannen'}
 						</button>
 					</div>
 
 				{:else}
-					<div class="text-center py-6 text-stone-400 dark:text-stone-500 font-nunito">
+					<div class="text-center py-6 text-stone-500 dark:text-stone-400 font-nunito">
 						<p class="text-3xl mb-2">✏️</p>
 						<p>Du wirst zum Formular weitergeleitet.</p>
-						<a href="/recipes/new?manual=1" onclick={onclose} class="mt-3 inline-block bg-orange-500 text-white font-baloo font-bold px-6 py-2.5 rounded-2xl hover:bg-orange-600 transition-colors">
+						<a href="/recipes/new?manual=1" onclick={onclose} class="mt-3 inline-block bg-orange-700 text-white font-baloo font-bold px-6 py-2.5 rounded-2xl hover:bg-orange-800 transition-colors">
 							Manuell eingeben
 						</a>
 					</div>

@@ -282,7 +282,7 @@
 	{#if items.length === 0}
 		<div class="mt-5 bg-white dark:bg-stone-800 border border-orange-100 dark:border-stone-700 rounded-3xl p-5 text-center">
 			<p class="text-stone-500 dark:text-stone-400 font-nunito mb-3">Dein Regal ist noch leer. Starte mit typischen Grundzutaten:</p>
-			<button onclick={addDefaults} class="min-h-12 bg-orange-600 text-white font-baloo font-bold px-5 rounded-2xl cursor-pointer active:scale-95">
+			<button onclick={addDefaults} class="min-h-12 bg-orange-700 text-white font-baloo font-bold px-5 rounded-2xl cursor-pointer active:scale-95">
 				Standard-Vorrat hinzufügen
 			</button>
 		</div>
@@ -293,7 +293,7 @@
 					onclick={() => (filter = f.id)}
 					aria-pressed={filter === f.id}
 					class="min-h-11 px-3.5 rounded-2xl text-sm font-baloo font-bold border cursor-pointer active:scale-95 {filter === f.id
-						? 'bg-orange-600 border-orange-600 text-white'
+						? 'bg-orange-700 border-orange-600 text-white'
 						: 'bg-white dark:bg-stone-800 border-orange-200 dark:border-stone-600 text-stone-700 dark:text-stone-200'}"
 				>{f.label} {f.anzahl}</button>
 			{/each}
@@ -364,7 +364,7 @@
 						onclick={() => setLevel(item, l)}
 						aria-pressed={item.level === l}
 						class="min-h-12 rounded-2xl border font-baloo font-bold text-sm cursor-pointer active:scale-95 {item.level === l
-							? 'bg-orange-600 border-orange-600 text-white'
+							? 'bg-orange-700 border-orange-600 text-white'
 							: 'bg-amber-50 dark:bg-stone-700 border-orange-200 dark:border-stone-600'}"
 					>{fuellung[l].label}</button>
 				{/each}
@@ -385,7 +385,7 @@
 					maxlength="200"
 					placeholder="Marke, Menge, MHD 03/2027"
 					onchange={(e) => speichereNotiz(item, e.currentTarget.value)}
-					class="mt-1 w-full min-h-12 px-4 bg-amber-50 dark:bg-stone-700 dark:placeholder:text-stone-400 border border-orange-200 dark:border-stone-600 rounded-2xl font-medium text-base focus:outline-none focus:ring-2 focus:ring-orange-400"
+					class="mt-1 w-full min-h-12 px-4 bg-amber-50 dark:bg-stone-700 dark:placeholder:text-stone-300 border border-orange-200 dark:border-stone-600 rounded-2xl font-medium text-base focus:outline-none focus:ring-2 focus:ring-orange-400"
 				/>
 			</label>
 

@@ -11,7 +11,7 @@
 		<div class="text-8xl mb-6 animate-pop-in">🍳</div>
 
 		<h1 class="font-baloo font-extrabold text-4xl sm:text-5xl text-stone-900 dark:text-stone-100 mb-3">
-			Unsere <span class="text-orange-500">Rezepte</span>
+			Unsere <span class="text-orange-600 dark:text-orange-500">Rezepte</span>
 		</h1>
 		<p class="text-stone-500 dark:text-stone-400 font-nunito text-lg max-w-md mb-8">
 			Familienrezepte verwalten, gesund kochen und direkt zur Einkaufsliste hinzufügen.
@@ -40,6 +40,6 @@
 			</button>
 		</form>
 
-		<p class="mt-4 text-xs text-stone-400 dark:text-stone-500 font-nunito">Nach der Anmeldung kannst du deinen Haushalt per Link mit der Familie teilen.</p>
+		<p class="mt-4 text-xs text-stone-500 dark:text-stone-400 font-nunito">Nach der Anmeldung kannst du deinen Haushalt per Link mit der Familie teilen.</p>
 	</div>
 {/if}

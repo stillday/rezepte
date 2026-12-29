@@ -41,7 +41,7 @@
 			</div>
 		{/if}
 		{#if favorite}
-			<div class="absolute top-2 left-2 bg-amber-400 text-white rounded-full px-2.5 py-1 text-xs font-bold font-nunito shadow-sm" title="Favorit">
+			<div class="absolute top-2 left-2 bg-amber-400 text-stone-900 rounded-full px-2.5 py-1 text-xs font-bold font-nunito shadow-sm" title="Favorit">
 				⭐ Favorit
 			</div>
 		{/if}
@@ -53,7 +53,7 @@
 	</div>
 
 	<div class="p-4">
-		<h3 class="font-baloo font-bold text-lg text-stone-900 dark:text-stone-100 mb-1 line-clamp-1 group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">{title}</h3>
+		<h3 class="font-baloo font-bold text-lg text-stone-900 dark:text-stone-100 mb-1 line-clamp-1 group-hover:text-orange-700 dark:group-hover:text-orange-400 transition-colors">{title}</h3>
 
 		{#if description}
 			<p class="text-stone-500 dark:text-stone-400 text-sm mb-3 line-clamp-2 font-nunito">{description}</p>

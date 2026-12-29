@@ -6,9 +6,9 @@
 	{#each toasts as toast (toast.id)}
 		<div
 			class="pointer-events-auto animate-toast-in flex items-center gap-3 px-5 py-3 rounded-2xl shadow-xl font-nunito font-semibold text-sm min-w-[220px] max-w-sm
-			{toast.type === 'success' ? (toast.action ? 'bg-green-700 text-white' : 'bg-green-500 text-white') : ''}
-			{toast.type === 'error' ? 'bg-red-500 text-white' : ''}
-			{toast.type === 'info' ? 'bg-orange-500 text-white' : ''}"
+			{toast.type === 'success' ? 'bg-green-700 text-white' : ''}
+			{toast.type === 'error' ? 'bg-red-700 text-white' : ''}
+			{toast.type === 'info' ? 'bg-orange-700 text-white' : ''}"
 		>
 			<span>
 				{#if toast.type === 'success'}✅{:else if toast.type === 'error'}❌{:else}ℹ️{/if}
@@ -27,7 +27,7 @@
 			{/if}
 			<button
 				onclick={() => removeToast(toast.id)}
-				class="opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+				class="opacity-90 hover:opacity-100 transition-opacity cursor-pointer"
 				aria-label="Schließen"
 			>
 				×

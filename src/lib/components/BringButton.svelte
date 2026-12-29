@@ -42,7 +42,7 @@
 <button
 	onclick={addToBring}
 	disabled={loading}
-	class="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white font-baloo font-bold px-6 py-3 rounded-2xl shadow-md hover:shadow-lg active:scale-95 transition-all duration-150 cursor-pointer"
+	class="inline-flex items-center gap-2 bg-orange-700 hover:bg-orange-800 disabled:opacity-60 text-white font-baloo font-bold px-6 py-3 rounded-2xl shadow-md hover:shadow-lg active:scale-95 transition-all duration-150 cursor-pointer"
 >
 	<span class={bouncing ? 'animate-cart-bounce' : ''}>🛒</span>
 	{#if loading}
